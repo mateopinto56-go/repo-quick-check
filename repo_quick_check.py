@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""repo-quick-check OWNER/REPO | URL [--json]
+
+Quick sanity check of a GitHub repository before you adopt it, using the
+public REST API. Looks at license, last push, archive state, open issues and
+star growth versus age. Set GITHUB_TOKEN to raise the API rate limit.
+
+Exit codes: 0 = OK, 1 = warnings or failure, 2 = usage error.
+"""
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+
+URL_RE = re.compile(r"^(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?$")
+
+
+def parse_repo(text):
+    m = URL_RE.match(text.strip())
+    return m.groups() if m else None
+
+
+def fetch(owner, repo):
+    headers = {"User-Agent": "repo-quick-check", "Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}", headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.load(resp)
+
+
+def _date(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def assess(data, now=None):
+    now = now or datetime.now(timezone.utc)
+    pushed = _date(data["pushed_at"])
+    created = _date(data["created_at"])
+    idle_days = (now - pushed).days
+    age_days = (now - created).days
+    license_id = (data.get("license") or {}).get("spdx_id") or "NONE"
+    stars = data.get("stargazers_count", 0)
+    warnings = []
+    if license_id in ("NONE", "NOASSERTION"):
+        warnings.append("unclear license")
+    if data.get("archived"):
+        warnings.append("archived")
+    if idle_days > 365:
+        warnings.append(f"no push for {idle_days} days")
+    if stars >= 500 and age_days < 60:
+        warnings.append(f"{stars} stars in {age_days} days (suspicious growth)")
+    if stars < 10 and age_days > 30:
+        warnings.append("little adoption")
+    return {
+        "repo": data.get("full_name"),
+        "license": license_id,
+        "last_push": pushed.date().isoformat(),
+        "open_issues": data.get("open_issues_count"),
+        "stars": stars,
+        "age_days": age_days,
+        "warnings": warnings,
+    }
+
+
+def render(result):
+    summary = (
+        f"{result['repo']} · license {result['license']} · last push {result['last_push']}"
+        f" · issues {result['open_issues']} · stars {result['stars']} · age {result['age_days']} d"
+    )
+    if result["warnings"]:
+        return "WARN " + "; ".join(result["warnings"]) + " · " + summary
+    return "OK " + summary
+
+
+def main(argv):
+    as_json = "--json" in argv
+    args = [a for a in argv if a != "--json"]
+    if len(args) != 1:
+        print(__doc__.strip())
+        return 2
+    parsed = parse_repo(args[0])
+    if not parsed:
+        print("FAIL not a GitHub repository")
+        return 1
+    owner, repo = parsed
+    try:
+        data = fetch(owner, repo)
+    except urllib.error.HTTPError as e:
+        hint = " (API rate limit: retry later or set GITHUB_TOKEN)" if e.code in (403, 429) else ""
+        print(f"FAIL {owner}/{repo}: HTTP {e.code}{hint}")
+        return 1
+    except Exception as e:  # network errors, timeouts
+        print(f"FAIL {owner}/{repo}: {type(e).__name__}")
+        return 1
+    result = assess(data)
+    print(json.dumps(result) if as_json else render(result))
+    return 1 if result["warnings"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
