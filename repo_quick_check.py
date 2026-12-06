@@ -72,7 +72,7 @@ def assess(data, now=None):
 def render(result):
     summary = (
         f"{result['repo']} · license {result['license']} · last push {result['last_push']}"
-        f" · issues {result['open_issues']} · stars {result['stars']} · age {result['age_days']} d"
+        f" · issues+PRs {result['open_issues']} · stars {result['stars']} · age {result['age_days']} d"
     )
     if result["warnings"]:
         return "WARN " + "; ".join(result["warnings"]) + " · " + summary
