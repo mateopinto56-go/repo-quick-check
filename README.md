@@ -1,0 +1,44 @@
+# repo-quick-check
+
+Check a GitHub repository in a few seconds before you add it as a dependency or copy its code. One file, standard library only.
+
+```sh
+python3 repo_quick_check.py https://github.com/psf/requests
+# OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues 262 · stars 54878 · age 5774 d
+
+python3 repo_quick_check.py some/abandoned-repo --json
+```
+
+## What it flags
+
+| Warning | Rule |
+| --- | --- |
+| unclear license | no license, or GitHub cannot identify it |
+| archived | the owner archived the repository |
+| no push for N days | last push more than a year ago |
+| suspicious growth | 500+ stars in under 60 days |
+| little adoption | under 10 stars after 30 days |
+
+A warning is a reason to look closer, not a verdict.
+
+## Exit codes
+
+`0` OK, `1` warnings or failure (network, HTTP error, bad input), `2` usage. Useful in scripts and CI:
+
+```sh
+python3 repo_quick_check.py owner/repo || echo "review before adopting"
+```
+
+## Rate limit
+
+Unauthenticated calls to the GitHub API are limited per hour. Export `GITHUB_TOKEN` to raise the limit; the token only needs public read access.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+## License
+
+MIT
