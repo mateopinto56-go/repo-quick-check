@@ -15,11 +15,13 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-URL_RE = re.compile(r"^(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?$")
+SLUG_RE = re.compile(r"^([\w.-]+)/([\w.-]+?)(?:\.git)?/?$")
+URL_RE = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$")
 
 
 def parse_repo(text):
-    m = URL_RE.match(text.strip())
+    text = text.strip()
+    m = SLUG_RE.match(text) or URL_RE.match(text)
     return m.groups() if m else None
 
 
@@ -70,7 +72,7 @@ def assess(data, now=None):
 def render(result):
     summary = (
         f"{result['repo']} · license {result['license']} · last push {result['last_push']}"
-        f" · issues {result['open_issues']} · stars {result['stars']} · age {result['age_days']} d"
+        f" · issues+PRs {result['open_issues']} · stars {result['stars']} · age {result['age_days']} d"
     )
     if result["warnings"]:
         return "WARN " + "; ".join(result["warnings"]) + " · " + summary
