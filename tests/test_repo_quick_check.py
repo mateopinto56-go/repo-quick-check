@@ -37,7 +37,15 @@ class ParseRepo(unittest.TestCase):
             self.assertEqual(rqc.parse_repo(text), ("o", "r"), text)
 
     def test_rejects_other_hosts(self):
-        self.assertIsNone(rqc.parse_repo("https://gitlab.com/o/r"))
+        for text in ("https://gitlab.com/o/r", "evilgithub.com/o/r", "https://evilgithub.com/o/r",
+                     "github.com.evil.com/o/r", "https://github.com@evil.com/o/r", "https://evil.com/github.com/o/r"):
+            self.assertIsNone(rqc.parse_repo(text), text)
+
+    def test_host_without_repo_is_not_a_slug(self):
+        self.assertIsNone(rqc.parse_repo("github.com/o"))
+
+    def test_scheme_and_host_are_case_insensitive(self):
+        self.assertEqual(rqc.parse_repo("HTTPS://GitHub.com/o/r"), ("o", "r"))
 
 
 class Assess(unittest.TestCase):
