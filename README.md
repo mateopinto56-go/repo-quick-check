@@ -4,7 +4,7 @@ Check a GitHub repository in a few seconds before you add it as a dependency or 
 
 ```sh
 python3 repo_quick_check.py https://github.com/psf/requests
-# OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues 262 · stars 54878 · age 5774 d
+# OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
 
 python3 repo_quick_check.py some/abandoned-repo --json
 ```
@@ -20,6 +20,8 @@ python3 repo_quick_check.py some/abandoned-repo --json
 | little adoption | under 10 stars after 30 days |
 
 A warning is a reason to look closer, not a verdict.
+
+The `issues+PRs` figure is GitHub's `open_issues_count`, which counts open pull requests as issues.
 
 ## Exit codes
 
