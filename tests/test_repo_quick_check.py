@@ -28,6 +28,10 @@ class ParseRepo(unittest.TestCase):
         for text in ("o/r", "https://github.com/o/r", "https://github.com/o/r.git", "https://github.com/o/r/"):
             self.assertEqual(rqc.parse_repo(text), ("o", "r"), text)
 
+    def test_accepts_www_no_scheme_and_subpaths(self):
+        for text in ("https://www.github.com/o/r", "github.com/o/r", "https://github.com/o/r/tree/main/src", "https://github.com/o/r?tab=readme"):
+            self.assertEqual(rqc.parse_repo(text), ("o", "r"), text)
+
     def test_rejects_other_hosts(self):
         self.assertIsNone(rqc.parse_repo("https://gitlab.com/o/r"))
 
