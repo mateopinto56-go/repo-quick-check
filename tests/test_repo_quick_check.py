@@ -1,5 +1,9 @@
+import contextlib
+import io
 import sys
 import unittest
+import urllib.error
+from unittest import mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -52,17 +56,53 @@ class Assess(unittest.TestCase):
         w = rqc.assess(repo(created_at="2026-11-20T00:00:00Z", stargazers_count=900), NOW)["warnings"]
         self.assertTrue(any("suspicious" in x for x in w))
 
+    def test_little_adoption(self):
+        self.assertIn("little adoption", rqc.assess(repo(stargazers_count=3), NOW)["warnings"])
+
     def test_render_prefix(self):
         self.assertTrue(rqc.render(rqc.assess(repo(), NOW)).startswith("OK o/r"))
         self.assertTrue(rqc.render(rqc.assess(repo(archived=True), NOW)).startswith("WARN archived"))
 
 
+def run(argv):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = rqc.main(argv)
+    return code, out.getvalue()
+
+
+def http_error(code):
+    return urllib.error.HTTPError("https://api.github.com/repos/o/r", code, "x", {}, None)
+
+
 class Cli(unittest.TestCase):
     def test_usage(self):
-        self.assertEqual(rqc.main([]), 2)
+        self.assertEqual(run([])[0], 2)
 
     def test_bad_input(self):
-        self.assertEqual(rqc.main(["not a repo"]), 1)
+        self.assertEqual(run(["not a repo"]), (1, "FAIL not a GitHub repository\n"))
+
+    def test_rate_limit_hint(self):
+        with mock.patch.object(rqc, "fetch", side_effect=http_error(403)):
+            code, out = run(["o/r"])
+        self.assertEqual(code, 1)
+        self.assertIn("HTTP 403", out)
+        self.assertIn("GITHUB_TOKEN", out)
+
+    def test_not_found(self):
+        with mock.patch.object(rqc, "fetch", side_effect=http_error(404)):
+            code, out = run(["o/r"])
+        self.assertEqual((code, out.strip()), (1, "FAIL o/r: HTTP 404"))
+
+    def test_network_error(self):
+        with mock.patch.object(rqc, "fetch", side_effect=urllib.error.URLError("down")):
+            self.assertEqual(run(["o/r"]), (1, "FAIL o/r: URLError\n"))
+
+    def test_json_output_and_ok_exit(self):
+        with mock.patch.object(rqc, "fetch", return_value=repo(pushed_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))):
+            code, out = run(["o/r", "--json"])
+        self.assertEqual(code, 0)
+        self.assertIn('"warnings": []', out)
 
 
 if __name__ == "__main__":
