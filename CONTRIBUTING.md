@@ -4,7 +4,7 @@ Thanks for your interest in improving repo-quick-check. Small, focused changes a
 
 ## Requirements
 
-- Python 3.10 or newer (CI uses 3.12)
+- Python 3.10 or newer (CI tests 3.10 and 3.12)
 - Git
 
 ## Setup
