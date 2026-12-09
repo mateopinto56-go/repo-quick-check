@@ -113,5 +113,16 @@ class Cli(unittest.TestCase):
         self.assertIn('"warnings": []', out)
 
 
+class AsciiStdout(unittest.TestCase):
+    def test_ascii_terminal_does_not_crash(self):
+        raw = io.BytesIO()
+        ascii_out = io.TextIOWrapper(raw, encoding="ascii", errors="strict")
+        with mock.patch.object(rqc, "fetch", return_value=repo()), mock.patch.object(sys, "stdout", ascii_out):
+            code = rqc.main(["o/r"])
+            ascii_out.flush()
+        self.assertIn(code, (0, 1))
+        self.assertIn(b"o/r", raw.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

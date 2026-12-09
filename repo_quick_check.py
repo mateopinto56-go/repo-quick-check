@@ -80,6 +80,9 @@ def render(result):
 
 
 def main(argv):
+    # Under LC_ALL=C or PYTHONUTF8=0 stdout may be ASCII; never crash on the "·" separator.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     as_json = "--json" in argv
     args = [a for a in argv if a != "--json"]
     if len(args) != 1:
