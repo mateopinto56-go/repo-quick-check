@@ -41,8 +41,9 @@ def _date(s):
 
 def assess(data, now=None):
     now = now or datetime.now(timezone.utc)
-    pushed = _date(data["pushed_at"])
     created = _date(data["created_at"])
+    # GitHub returns pushed_at: null for a repository that was never pushed to
+    pushed = _date(data["pushed_at"]) if data.get("pushed_at") else created
     idle_days = (now - pushed).days
     age_days = (now - created).days
     license_id = (data.get("license") or {}).get("spdx_id") or "NONE"
