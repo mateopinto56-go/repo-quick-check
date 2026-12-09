@@ -113,5 +113,13 @@ class Cli(unittest.TestCase):
         self.assertIn('"warnings": []', out)
 
 
+class NeverPushed(unittest.TestCase):
+    def test_null_pushed_at_does_not_crash(self):
+        with mock.patch.object(rqc, "fetch", return_value=repo(pushed_at=None, stargazers_count=0)):
+            code, out = run(["o/r"])
+        self.assertEqual(code, 1)
+        self.assertTrue(out.startswith("WARN"), out)
+
+
 if __name__ == "__main__":
     unittest.main()
