@@ -113,5 +113,12 @@ class Cli(unittest.TestCase):
         self.assertIn('"warnings": []', out)
 
 
+class NonAscii(unittest.TestCase):
+    def test_non_ascii_names_are_rejected_without_a_request(self):
+        self.assertIsNone(rqc.parse_repo("o/caf\u00e9"))
+        with mock.patch.object(rqc, "fetch", side_effect=AssertionError("no request")):
+            self.assertEqual(run(["o/caf\u00e9"]), (1, "FAIL not a GitHub repository\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

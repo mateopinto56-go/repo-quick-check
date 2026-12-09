@@ -15,8 +15,8 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-SLUG_RE = re.compile(r"^([\w-]+)/([\w.-]+?)(?:\.git)?/?$")
-URL_RE = re.compile(r"^(?i:https?://)?(?i:www\.)?(?i:github\.com)/([\w-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$")
+SLUG_RE = re.compile(r"^([\w-]+)/([\w.-]+?)(?:\.git)?/?$", re.ASCII)
+URL_RE = re.compile(r"^(?i:https?://)?(?i:www\.)?(?i:github\.com)/([\w-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$", re.ASCII)
 
 
 def parse_repo(text):
