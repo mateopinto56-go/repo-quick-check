@@ -2,6 +2,8 @@ name: publish
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: read
 jobs:
   image:
     runs-on: ubuntu-latest
@@ -12,11 +14,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: docker/login-action@v3
+      - uses: actions/setup-python@v5
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s tests
       - uses: docker/metadata-action@v5
         id: meta
         with:
@@ -26,17 +27,23 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
       - uses: docker/build-push-action@v6
+        id: build
         with:
           context: .
           load: true
-          tags: smoke:test
-      - name: Smoke test the image
-        run: |
-          out=$(docker run --rm smoke:test 2>&1 || true)
-          case "$out" in *OWNER/REPO*) ;; *) echo "$out"; exit 1;; esac
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - name: Smoke test the exact image that will be pushed
+        env:
+          IMAGE: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+        run: |
+          out=$(docker run --rm "$IMAGE" 2>&1 || true)
+          case "$out" in *OWNER/REPO*) ;; *) echo "$out"; exit 1;; esac
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push the tested image
+        run: |
+          for t in ${{ join(fromJSON(steps.meta.outputs.json).tags, ' ') }}; do docker push "$t"; done
