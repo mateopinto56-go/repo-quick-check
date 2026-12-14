@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "repo-quick-check"
+abstract: >-
+  Check a GitHub repository in a few seconds before you add it as a dependency
+  or copy its code.
+authors:
+  - family-names: "Pinto"
+    given-names: "Mateo"
+repository-code: "https://github.com/mateopinto56-go/repo-quick-check"
+license: "MIT"
