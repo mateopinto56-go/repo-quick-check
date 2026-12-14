@@ -85,6 +85,13 @@ def main(argv):
         sys.stdout.reconfigure(errors="replace")
     as_json = "--json" in argv
     args = [a for a in argv if a != "--json"]
+    if any(a in ("-h", "--help") for a in args):
+        print(__doc__.strip())
+        return 0
+    if any(a.startswith("-") for a in args):
+        # a flag we do not know is a usage error, not a repository name
+        print(__doc__.strip())
+        return 2
     if len(args) != 1:
         print(__doc__.strip())
         return 2
