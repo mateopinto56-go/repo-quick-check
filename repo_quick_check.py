@@ -15,8 +15,8 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-SLUG_RE = re.compile(r"^([\w-]+)/([\w.-]+?)(?:\.git)?/?$")
-URL_RE = re.compile(r"^(?i:https?://)?(?i:www\.)?(?i:github\.com)/([\w-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$")
+SLUG_RE = re.compile(r"^([\w-]+)/([\w.-]+?)(?:\.git)?/?$", re.ASCII)
+URL_RE = re.compile(r"^(?i:https?://)?(?i:www\.)?(?i:github\.com)/([\w-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$", re.ASCII)
 
 
 def parse_repo(text):
@@ -81,8 +81,18 @@ def render(result):
 
 
 def main(argv):
+    # Under LC_ALL=C or PYTHONUTF8=0 stdout may be ASCII; never crash on the "·" separator.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     as_json = "--json" in argv
     args = [a for a in argv if a != "--json"]
+    if any(a in ("-h", "--help") for a in args):
+        print(__doc__.strip())
+        return 0
+    if any(a.startswith("-") for a in args):
+        # a flag we do not know is a usage error, not a repository name
+        print(__doc__.strip())
+        return 2
     if len(args) != 1:
         print(__doc__.strip())
         return 2
