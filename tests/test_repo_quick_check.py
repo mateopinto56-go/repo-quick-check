@@ -141,6 +141,26 @@ class NonAscii(unittest.TestCase):
         self.assertIsNone(rqc.parse_repo("o/caf\u00e9"))
         with mock.patch.object(rqc, "fetch", side_effect=AssertionError("no request")):
             self.assertEqual(run(["o/caf\u00e9"]), (1, "FAIL not a GitHub repository\n"))
+class NeverPushed(unittest.TestCase):
+    def test_null_pushed_at_does_not_crash(self):
+        with mock.patch.object(rqc, "fetch", return_value=repo(pushed_at=None, stargazers_count=0)):
+            code, out = run(["o/r"])
+        self.assertEqual(code, 1)
+        self.assertTrue(out.startswith("WARN"), out)
+    def test_null_pushed_at_counts_idle_time_from_created_at(self):
+        old = "2024-01-01T00:00:00Z"   # more than 365 days before NOW
+        never, at_creation, recent = (rqc.assess(repo(created_at=old, pushed_at=p), NOW)["warnings"] for p in (None, old, "2026-11-30T00:00:00Z"))
+        self.assertEqual(never, at_creation)
+        self.assertIn(f"no push for {(NOW - datetime(2024, 1, 1, tzinfo=timezone.utc)).days} days", never)
+        self.assertFalse(any(w.startswith("no push") for w in recent), recent)
+    def test_null_pushed_at_reports_last_push_unknown(self):
+        self.assertIsNone(rqc.assess(repo(pushed_at=None), NOW)["last_push"])
+        with mock.patch.object(rqc, "fetch", return_value=repo(pushed_at=None)):
+            self.assertIn("last push unknown", run(["o/r"])[1])
+    def test_missing_pushed_at_is_still_an_error(self):
+        data = repo(); del data["pushed_at"]
+        with self.assertRaises(KeyError):
+            rqc.assess(data, NOW)
 
 
 if __name__ == "__main__":
