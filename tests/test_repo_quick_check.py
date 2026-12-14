@@ -87,6 +87,20 @@ class Cli(unittest.TestCase):
     def test_usage(self):
         self.assertEqual(run([])[0], 2)
 
+    def test_help_prints_usage_and_exits_zero(self):
+        for flag in ("--help", "-h"):
+            code, out = run([flag])
+            self.assertEqual(code, 0)
+            self.assertIn("repo-quick-check", out)
+
+    def test_unknown_flag_is_a_usage_error(self):
+        code, out = run(["--verbose"])
+        self.assertEqual(code, 2)
+        self.assertIn("repo-quick-check", out)
+
+    def test_help_still_wins_with_json(self):
+        self.assertEqual(run(["--json", "--help"])[0], 0)
+
     def test_bad_input(self):
         self.assertEqual(run(["not a repo"]), (1, "FAIL not a GitHub repository\n"))
 
