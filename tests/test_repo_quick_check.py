@@ -87,6 +87,20 @@ class Cli(unittest.TestCase):
     def test_usage(self):
         self.assertEqual(run([])[0], 2)
 
+    def test_help_prints_usage_and_exits_zero(self):
+        for flag in ("--help", "-h"):
+            code, out = run([flag])
+            self.assertEqual(code, 0)
+            self.assertIn("repo-quick-check", out)
+
+    def test_unknown_flag_is_a_usage_error(self):
+        code, out = run(["--verbose"])
+        self.assertEqual(code, 2)
+        self.assertIn("repo-quick-check", out)
+
+    def test_help_still_wins_with_json(self):
+        self.assertEqual(run(["--json", "--help"])[0], 0)
+
     def test_bad_input(self):
         self.assertEqual(run(["not a repo"]), (1, "FAIL not a GitHub repository\n"))
 
@@ -113,6 +127,15 @@ class Cli(unittest.TestCase):
         self.assertIn('"warnings": []', out)
 
 
+class AsciiStdout(unittest.TestCase):
+    def test_ascii_terminal_does_not_crash(self):
+        raw = io.BytesIO()
+        ascii_out = io.TextIOWrapper(raw, encoding="ascii", errors="strict")
+        with mock.patch.object(rqc, "fetch", return_value=repo()), mock.patch.object(sys, "stdout", ascii_out):
+            code = rqc.main(["o/r"])
+            ascii_out.flush()
+        self.assertIn(code, (0, 1))
+        self.assertIn(b"o/r", raw.getvalue())
 class NonAscii(unittest.TestCase):
     def test_non_ascii_names_are_rejected_without_a_request(self):
         self.assertIsNone(rqc.parse_repo("o/caf\u00e9"))
