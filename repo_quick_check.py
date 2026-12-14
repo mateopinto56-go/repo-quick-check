@@ -41,9 +41,10 @@ def _date(s):
 
 def assess(data, now=None):
     now = now or datetime.now(timezone.utc)
-    pushed = _date(data["pushed_at"])
     created = _date(data["created_at"])
-    idle_days = (now - pushed).days
+    # when pushed_at is null, measure inactivity from created_at
+    pushed = _date(data["pushed_at"]) if data["pushed_at"] is not None else None
+    idle_days = (now - (pushed or created)).days
     age_days = (now - created).days
     license_id = (data.get("license") or {}).get("spdx_id") or "NONE"
     stars = data.get("stargazers_count", 0)
@@ -61,7 +62,7 @@ def assess(data, now=None):
     return {
         "repo": data.get("full_name"),
         "license": license_id,
-        "last_push": pushed.date().isoformat(),
+        "last_push": pushed.date().isoformat() if pushed else None,
         "open_issues": data.get("open_issues_count"),
         "stars": stars,
         "age_days": age_days,
@@ -71,7 +72,7 @@ def assess(data, now=None):
 
 def render(result):
     summary = (
-        f"{result['repo']} · license {result['license']} · last push {result['last_push']}"
+        f"{result['repo']} · license {result['license']} · last push {result['last_push'] or 'unknown'}"
         f" · issues+PRs {result['open_issues']} · stars {result['stars']} · age {result['age_days']} d"
     )
     if result["warnings"]:
