@@ -111,6 +111,13 @@ class Cli(unittest.TestCase):
         self.assertIn("HTTP 403", out)
         self.assertIn("GITHUB_TOKEN", out)
 
+    def test_bad_token_hint(self):
+        with mock.patch.object(rqc, "fetch", side_effect=http_error(401)):
+            code, out = run(["o/r"])
+        self.assertEqual(code, 1)
+        self.assertIn("HTTP 401", out)
+        self.assertIn("GITHUB_TOKEN", out)
+
     def test_not_found(self):
         with mock.patch.object(rqc, "fetch", side_effect=http_error(404)):
             code, out = run(["o/r"])
