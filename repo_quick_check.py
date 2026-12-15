@@ -17,11 +17,13 @@ from datetime import datetime, timezone
 
 SLUG_RE = re.compile(r"^([\w-]+)/([\w.-]+?)(?:\.git)?/?$", re.ASCII)
 URL_RE = re.compile(r"^(?i:https?://)?(?i:www\.)?(?i:github\.com)/([\w-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$", re.ASCII)
+# the two forms `git remote -v` prints for an SSH clone; github.com only
+SSH_RE = re.compile(r"^(?:git@(?i:github\.com):|ssh://git@(?i:github\.com)/)([\w-]+)/([\w.-]+?)(?:\.git)?/?$", re.ASCII)
 
 
 def parse_repo(text):
     text = text.strip()
-    m = SLUG_RE.match(text) or URL_RE.match(text)
+    m = SLUG_RE.match(text) or URL_RE.match(text) or SSH_RE.match(text)
     return m.groups() if m else None
 
 
