@@ -33,7 +33,7 @@ python3 repo_quick_check.py owner/repo || echo "review before adopting"
 
 ## Rate limit
 
-Unauthenticated calls to the GitHub API are limited per hour. Export `GITHUB_TOKEN` to raise the limit; the token only needs public read access.
+Unauthenticated calls to the GitHub API are limited per hour. Export `GITHUB_TOKEN` (or `GH_TOKEN`, the variable the GitHub CLI reads) to raise the limit; `GITHUB_TOKEN` wins if both are set; the token only needs public read access.
 
 ## Tests
 

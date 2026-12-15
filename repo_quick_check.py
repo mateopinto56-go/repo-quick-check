@@ -3,7 +3,7 @@
 
 Quick sanity check of a GitHub repository before you adopt it, using the
 public REST API. Looks at license, last push, archive state, open issues and
-star growth versus age. Set GITHUB_TOKEN to raise the API rate limit.
+star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
 
 Exit codes: 0 = OK, 1 = warnings or failure, 2 = usage error.
 """
@@ -27,7 +27,7 @@ def parse_repo(text):
 
 def fetch(owner, repo):
     headers = {"User-Agent": "repo-quick-check", "Accept": "application/vnd.github+json"}
-    token = os.environ.get("GITHUB_TOKEN")
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}", headers=headers)
@@ -104,7 +104,7 @@ def main(argv):
     try:
         data = fetch(owner, repo)
     except urllib.error.HTTPError as e:
-        hint = " (API rate limit: retry later or set GITHUB_TOKEN)" if e.code in (403, 429) else ""
+        hint = " (API rate limit: retry later or set GITHUB_TOKEN or GH_TOKEN)" if e.code in (403, 429) else ""
         print(f"FAIL {owner}/{repo}: HTTP {e.code}{hint}")
         return 1
     except Exception as e:  # network errors, timeouts
