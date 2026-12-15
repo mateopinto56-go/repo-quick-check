@@ -105,6 +105,8 @@ def main(argv):
         data = fetch(owner, repo)
     except urllib.error.HTTPError as e:
         hint = " (API rate limit: retry later or set GITHUB_TOKEN)" if e.code in (403, 429) else ""
+        if e.code == 401:
+            hint = " (bad or expired GITHUB_TOKEN: fix it or unset it)"
         print(f"FAIL {owner}/{repo}: HTTP {e.code}{hint}")
         return 1
     except Exception as e:  # network errors, timeouts
