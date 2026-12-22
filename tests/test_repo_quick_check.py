@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import sys
 import unittest
 import urllib.error
@@ -168,6 +169,24 @@ class NeverPushed(unittest.TestCase):
         data = repo(); del data["pushed_at"]
         with self.assertRaises(KeyError):
             rqc.assess(data, NOW)
+
+
+
+class JsonFailures(unittest.TestCase):
+    def check(self, argv, name, error):
+        code, out = run(argv)
+        self.assertEqual(code, 1)
+        data = json.loads(out)
+        self.assertEqual(data["repo"], name)
+        self.assertIn(error, data["error"])
+
+    def test_bad_input(self):
+        self.check(["--json", "not a repo"], None, "not a GitHub repository")
+
+    def test_http_and_network_errors(self):
+        for exc, error in ((http_error(404), "HTTP 404"), (urllib.error.URLError("down"), "URLError")):
+            with mock.patch.object(rqc, "fetch", side_effect=exc):
+                self.check(["o/r", "--json"], "o/r", error)
 
 
 if __name__ == "__main__":
