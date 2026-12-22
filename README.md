@@ -8,9 +8,13 @@ git clone https://github.com/mateopinto56-go/repo-quick-check.git && cd repo-qui
 
 ```sh
 python3 repo_quick_check.py https://github.com/psf/requests
-# OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
-
 python3 repo_quick_check.py some/abandoned-repo --json
+```
+
+The first command prints a line like this:
+
+```text
+OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
 ```
 
 `some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO` or a github.com URL. A repository GitHub cannot find prints `FAIL ...: HTTP 404` (with `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404"}`) and exits `1`.
