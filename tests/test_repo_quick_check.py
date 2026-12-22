@@ -37,6 +37,15 @@ class ParseRepo(unittest.TestCase):
         for text in ("https://www.github.com/o/r", "github.com/o/r", "https://github.com/o/r/tree/main/src", "https://github.com/o/r?tab=readme"):
             self.assertEqual(rqc.parse_repo(text), ("o", "r"), text)
 
+    def test_accepts_ssh_forms(self):
+        for text in ("git@github.com:octo/repo.git", "git@github.com:octo/repo", "ssh://git@github.com/octo/repo.git", "ssh://git@github.com/octo/repo"):
+            self.assertEqual(rqc.parse_repo(text), ("octo", "repo"), text)
+
+    def test_rejects_other_ssh_hosts(self):
+        for text in ("git@gitlab.com:o/r.git", "ssh://git@gitlab.com/o/r.git", "git@evilgithub.com:o/r.git",
+                     "git@github.com.evil.com:o/r.git", "ssh://git@github.com.evil.com/o/r"):
+            self.assertIsNone(rqc.parse_repo(text), text)
+
     def test_rejects_other_hosts(self):
         for text in ("https://gitlab.com/o/r", "evilgithub.com/o/r", "https://evilgithub.com/o/r",
                      "github.com.evil.com/o/r", "https://github.com@evil.com/o/r", "https://evil.com/github.com/o/r"):
