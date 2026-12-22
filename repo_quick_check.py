@@ -6,6 +6,7 @@ public REST API. Looks at license, last push, archive state, open issues and
 star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
 
 Exit codes: 0 = OK, 1 = warnings or failure, 2 = usage error.
+Growth is the current star total against the repository's age, not star history.
 """
 import json
 import os
