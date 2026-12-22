@@ -33,6 +33,8 @@ The `issues+PRs` figure is GitHub's `open_issues_count`, which counts open pull 
 python3 repo_quick_check.py owner/repo || echo "review before adopting"
 ```
 
+With `--json`, `repo` is `null` in a failure when the input is not a GitHub repository. Usage errors (exit `2`) print the help as plain text, also with `--json`.
+
 ## Rate limit
 
 Unauthenticated calls to the GitHub API are limited per hour. Export `GITHUB_TOKEN` to raise the limit; the token only needs public read access.
