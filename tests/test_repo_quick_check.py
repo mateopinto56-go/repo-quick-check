@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import sys
 import unittest
 import urllib.error
@@ -91,6 +92,20 @@ def run(argv):
 
 def http_error(code):
     return urllib.error.HTTPError("https://api.github.com/repos/o/r", code, "x", {}, None)
+
+
+class TokenEnv(unittest.TestCase):
+    def auth_header(self, env):
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("urllib.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = b"{}"
+            rqc.fetch("o", "r")
+        return urlopen.call_args[0][0].get_header("Authorization")
+
+    def test_gh_token_fallback(self):
+        self.assertEqual(self.auth_header({"GH_TOKEN": "abc"}), "Bearer abc")
+
+    def test_github_token_wins(self):
+        self.assertEqual(self.auth_header({"GITHUB_TOKEN": "one", "GH_TOKEN": "two"}), "Bearer one")
 
 
 class Cli(unittest.TestCase):
