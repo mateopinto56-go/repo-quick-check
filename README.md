@@ -9,7 +9,7 @@ python3 repo_quick_check.py https://github.com/psf/requests
 python3 repo_quick_check.py some/abandoned-repo --json
 ```
 
-`some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO` or a github.com URL. A repository GitHub cannot find prints `FAIL ...: HTTP 404` and exits `1`.
+`some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO` or a github.com URL. A repository GitHub cannot find prints `FAIL ...: HTTP 404` (with `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404"}`) and exits `1`.
 
 ## What it flags
 

@@ -80,6 +80,14 @@ def render(result):
     return "OK " + summary
 
 
+def fail(repo, error, hint="", as_json=False):
+    if as_json:
+        print(json.dumps({"repo": repo, "error": error + hint}))
+    else:
+        print(f"FAIL {repo}: {error}{hint}" if repo else f"FAIL {error}")
+    return 1
+
+
 def main(argv):
     # Under LC_ALL=C or PYTHONUTF8=0 stdout may be ASCII; never crash on the "·" separator.
     if hasattr(sys.stdout, "reconfigure"):
@@ -98,8 +106,7 @@ def main(argv):
         return 2
     parsed = parse_repo(args[0])
     if not parsed:
-        print("FAIL not a GitHub repository")
-        return 1
+        return fail(None, "not a GitHub repository", as_json=as_json)
     owner, repo = parsed
     try:
         data = fetch(owner, repo)
@@ -107,11 +114,9 @@ def main(argv):
         hint = " (API rate limit: retry later or set GITHUB_TOKEN)" if e.code in (403, 429) else ""
         if e.code == 401:
             hint = " (bad or expired GITHUB_TOKEN: fix it or unset it)"
-        print(f"FAIL {owner}/{repo}: HTTP {e.code}{hint}")
-        return 1
+        return fail(f"{owner}/{repo}", f"HTTP {e.code}", hint, as_json)
     except Exception as e:  # network errors, timeouts
-        print(f"FAIL {owner}/{repo}: {type(e).__name__}")
-        return 1
+        return fail(f"{owner}/{repo}", type(e).__name__, as_json=as_json)
     result = assess(data)
     print(json.dumps(result) if as_json else render(result))
     return 1 if result["warnings"] else 0
