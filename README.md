@@ -1,3 +1,5 @@
+English | [Español](README.es.md)
+
 # repo-quick-check
 
 Check a GitHub repository in a few seconds before you add it as a dependency or copy its code. One file, standard library only. You need git and Python 3.10 or newer.

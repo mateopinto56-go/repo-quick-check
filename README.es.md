@@ -1,0 +1,68 @@
+[English](README.md) | Español
+
+# repo-quick-check
+
+Revisa un repositorio de GitHub en unos segundos antes de añadirlo como dependencia o copiar su código. Es un solo archivo y solo usa la biblioteca estándar. Necesitas git y Python 3.10 o posterior.
+
+```sh
+git clone https://github.com/mateopinto56-go/repo-quick-check.git && cd repo-quick-check
+```
+
+```sh
+python3 repo_quick_check.py https://github.com/psf/requests
+python3 repo_quick_check.py some/abandoned-repo --json
+```
+
+La primera orden muestra una línea como esta, con las cifras del día en que la ejecutes:
+
+```text
+OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
+```
+
+Si hay avisos, la línea empieza por `WARN` y los pone al principio.
+
+`some/abandoned-repo` (arriba) y `owner/repo` (abajo) son nombres de ejemplo: cámbialos por el repositorio que quieras revisar, escrito como `OWNER/REPO`, como URL de github.com o como dirección SSH (`git@github.com:OWNER/REPO.git`). Si GitHub no encuentra el repositorio, verás `FAIL ...: HTTP 404` (con `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404"}`) y el código de salida será `1`.
+
+## De qué avisa
+
+Los mensajes del programa salen en inglés.
+
+| Aviso | Cuándo sale |
+| --- | --- |
+| `unclear license` (licencia poco clara) | no hay licencia o GitHub no la reconoce |
+| `archived` (archivado) | el dueño archivó el repositorio |
+| `no push for N days` (N días sin cambios) | el último push fue hace más de un año |
+| `suspicious growth` (crecimiento sospechoso) | 500 estrellas o más en un repositorio con menos de 60 días |
+| `little adoption` (poco uso) | menos de 10 estrellas pasados 30 días |
+
+Un aviso es un motivo para mirar con más calma, no un veredicto. La herramienta lee el total actual de estrellas, no su historial, así que un salto repentino en un repositorio más antiguo no genera ningún aviso.
+
+La cifra `issues+PRs` es el campo `open_issues_count` de GitHub, que cuenta las pull requests abiertas como issues.
+
+## Códigos de salida
+
+`0` todo bien, `1` avisos o fallo (red, error HTTP, entrada no válida), `2` error de uso. Sirven para scripts y CI:
+
+```sh
+python3 repo_quick_check.py owner/repo || echo "review before adopting"
+```
+
+Con `--json`, si el fallo es que la entrada no es un repositorio de GitHub, `repo` vale `null`. Los errores de uso (código `2`) muestran la ayuda como texto normal, también con `--json`.
+
+## Límite de peticiones
+
+GitHub limita por hora las llamadas a su API sin autenticar. Para subir el límite, exporta `GITHUB_TOKEN` (o `GH_TOKEN`, la variable que lee la CLI de GitHub). Si están las dos, se usa `GITHUB_TOKEN`. Al token le basta con acceso público de lectura.
+
+## Pruebas
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+## Licencia
+
+MIT
+
+---
+
+¿Lo quieres montado en tu equipo o negocio? → [Lo instalamos por ti](https://github.com/mateopinto56-go/agent-ops-toolkit/blob/main/docs/lo-instalamos.md?utm_source=github&utm_medium=readme&utm_campaign=repo-quick-check)
