@@ -213,5 +213,29 @@ class JsonFailures(unittest.TestCase):
                 self.check(["o/r", "--json"], "o/r", error)
 
 
+class TokenTest(unittest.TestCase):
+    def sent(self, **env):
+        """The Authorization header that reaches the connection; nothing leaves the machine."""
+        seen, conn = {}, rqc.urllib.request.http.client.HTTPSConnection
+        real = conn.putheader
+
+        def putheader(self, name, *values):  # the real one refuses a line break
+            real(self, name, *values); seen[name] = values[0]
+        with mock.patch.dict(os.environ, env), mock.patch.object(conn, "putheader", putheader), \
+             mock.patch.object(conn, "connect", side_effect=OSError("no network")):
+            for k in {"GITHUB_TOKEN", "GH_TOKEN"} - set(env):
+                os.environ.pop(k, None)
+            with self.assertRaises(rqc.urllib.error.URLError):
+                rqc.fetch("o", "r")
+        return seen.get("Authorization")
+
+    def test_line_break_around_the_token_is_ignored(self):
+        for value in ("abc", "abc\n", "abc\r", "abc\r\n", " abc "):
+            with self.subTest(value):
+                self.assertEqual(self.sent(GITHUB_TOKEN=value), "Bearer abc")
+        self.assertEqual(self.sent(GITHUB_TOKEN="\r\n", GH_TOKEN="abc\n"), "Bearer abc")  # blank counts as not set
+        self.assertIsNone(self.sent(GITHUB_TOKEN="\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

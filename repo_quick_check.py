@@ -30,7 +30,8 @@ def parse_repo(text):
 
 def fetch(owner, repo):
     headers = {"User-Agent": "repo-quick-check", "Accept": "application/vnd.github+json"}
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    # a secret pasted with its line break, or a .env file with CRLF, is not a valid header value
+    token = os.environ.get("GITHUB_TOKEN", "").strip() or os.environ.get("GH_TOKEN", "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}", headers=headers)
