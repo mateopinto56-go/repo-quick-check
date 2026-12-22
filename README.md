@@ -11,7 +11,7 @@ python3 repo_quick_check.py https://github.com/psf/requests
 python3 repo_quick_check.py some/abandoned-repo --json
 ```
 
-The first command prints a line like this:
+The first command prints a line like this, with the figures of the day you run it:
 
 ```text
 OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
@@ -26,10 +26,10 @@ OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 
 | unclear license | no license, or GitHub cannot identify it |
 | archived | the owner archived the repository |
 | no push for N days | last push more than a year ago |
-| suspicious growth | 500+ stars in under 60 days |
+| suspicious growth | 500+ stars in a repository less than 60 days old |
 | little adoption | under 10 stars after 30 days |
 
-A warning is a reason to look closer, not a verdict.
+A warning is a reason to look closer, not a verdict. The tool reads the current star total, not its history, so a sudden jump in an older repository gives no warning.
 
 The `issues+PRs` figure is GitHub's `open_issues_count`, which counts open pull requests as issues.
 
