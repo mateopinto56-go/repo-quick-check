@@ -21,7 +21,7 @@ OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 
 
 If there are warnings, the line starts with `WARN` and lists them first.
 
-`some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO`, a github.com URL or an SSH address (`git@github.com:OWNER/REPO.git`). A repository GitHub cannot find prints `FAIL ...: HTTP 404` (with `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404"}`) and exits `1`.
+`some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO`, a github.com URL or an SSH address (`git@github.com:OWNER/REPO.git`). A repository GitHub cannot find prints `FAIL ...: HTTP 404` (with `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404", "warnings": ["check failed: HTTP 404"]}`) and exits `1`.
 
 ## What it flags
 

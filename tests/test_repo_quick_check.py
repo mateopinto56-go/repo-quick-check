@@ -203,6 +203,7 @@ class JsonFailures(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual(data["repo"], name)
         self.assertIn(error, data["error"])
+        self.assertEqual(data["warnings"], ["check failed: " + data["error"]])  # an empty or missing list would read as a clean repository
 
     def test_bad_input(self):
         self.check(["--json", "not a repo"], None, "not a GitHub repository")

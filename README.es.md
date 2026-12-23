@@ -21,7 +21,7 @@ OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 
 
 Si hay avisos, la línea empieza por `WARN` y los pone al principio.
 
-`some/abandoned-repo` (arriba) y `owner/repo` (abajo) son nombres de ejemplo: cámbialos por el repositorio que quieras revisar, escrito como `OWNER/REPO`, como URL de github.com o como dirección SSH (`git@github.com:OWNER/REPO.git`). Si GitHub no encuentra el repositorio, verás `FAIL ...: HTTP 404` (con `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404"}`) y el código de salida será `1`.
+`some/abandoned-repo` (arriba) y `owner/repo` (abajo) son nombres de ejemplo: cámbialos por el repositorio que quieras revisar, escrito como `OWNER/REPO`, como URL de github.com o como dirección SSH (`git@github.com:OWNER/REPO.git`). Si GitHub no encuentra el repositorio, verás `FAIL ...: HTTP 404` (con `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404", "warnings": ["check failed: HTTP 404"]}`) y el código de salida será `1`.
 
 ## De qué avisa
 

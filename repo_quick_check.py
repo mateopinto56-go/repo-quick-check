@@ -86,7 +86,8 @@ def render(result):
 
 def fail(repo, error, hint="", as_json=False):
     if as_json:
-        print(json.dumps({"repo": repo, "error": error + hint}))
+        # with no "warnings", `jq '.warnings | length'` prints 0, as for a clean repository
+        print(json.dumps({"repo": repo, "error": error + hint, "warnings": ["check failed: " + error + hint]}))
     else:
         print(f"FAIL {repo}: {error}{hint}" if repo else f"FAIL {error}")
     return 1
