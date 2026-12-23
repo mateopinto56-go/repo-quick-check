@@ -39,6 +39,16 @@ def fetch(owner, repo):
         return json.load(resp)
 
 
+def refusal(e):
+    """GitHub's own reason for a 403, or "" if it is the rate limit or gives none."""
+    try:
+        message = " ".join(json.load(e)["message"].split())
+        limited = e.headers.get("X-RateLimit-Remaining") == "0" or "rate limit" in message.lower()
+    except Exception:  # no body, or not the JSON the API sends
+        return ""
+    return "" if limited else message
+
+
 def _date(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
@@ -117,6 +127,8 @@ def main(argv):
         data = fetch(owner, repo)
     except urllib.error.HTTPError as e:
         hint = " (API rate limit: retry later or set GITHUB_TOKEN or GH_TOKEN)" if e.code in (403, 429) else ""
+        if e.code == 403 and (reason := refusal(e)):
+            hint = f" ({reason})"
         if e.code == 401:
             hint = " (bad or expired GITHUB_TOKEN or GH_TOKEN: fix it or unset it)"
         return fail(f"{owner}/{repo}", f"HTTP {e.code}", hint, as_json)

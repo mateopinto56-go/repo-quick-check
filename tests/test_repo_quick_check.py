@@ -136,6 +136,19 @@ class Cli(unittest.TestCase):
         self.assertIn("HTTP 403", out)
         self.assertIn("GITHUB_TOKEN", out)
 
+    def test_403_that_is_not_the_rate_limit_shows_the_reason(self):
+        def answer(message, remaining):
+            body = io.BytesIO(json.dumps({"message": message}).encode())
+            return urllib.error.HTTPError("https://api.github.com/repos/o/r", 403, "x", {"X-RateLimit-Remaining": remaining}, body)
+        for message, remaining, limit in (("Repository access blocked", "4999", False), ("API rate limit exceeded for 192.0.2.1.", "0", True),
+                                          ("You have exceeded a secondary rate limit.", "4999", True), ("Forbidden", "0", True)):
+            with self.subTest(message=message), mock.patch.object(rqc, "fetch", side_effect=answer(message, remaining)):
+                code, out = run(["o/r"])
+                self.assertEqual(code, 1)
+                self.assertEqual("API rate limit: retry later" in out, limit, out)
+                if not limit:
+                    self.assertEqual(out, f"FAIL o/r: HTTP 403 ({message})\n")
+
     def test_bad_token_hint(self):
         with mock.patch.object(rqc, "fetch", side_effect=http_error(401)):
             code, out = run(["o/r"])
