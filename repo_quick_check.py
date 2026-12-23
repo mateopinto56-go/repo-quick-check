@@ -6,6 +6,7 @@ public REST API. Looks at license, last push, archive state, open issues and
 star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
 
 Exit codes: 0 = OK, 1 = warnings or failure, 2 = usage error.
+Growth is the current star total against the repository's age, not star history.
 """
 import json
 import os
@@ -29,12 +30,23 @@ def parse_repo(text):
 
 def fetch(owner, repo):
     headers = {"User-Agent": "repo-quick-check", "Accept": "application/vnd.github+json"}
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    # a secret pasted with its line break, or a .env file with CRLF, is not a valid header value
+    token = os.environ.get("GITHUB_TOKEN", "").strip() or os.environ.get("GH_TOKEN", "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}", headers=headers)
     with urllib.request.urlopen(req, timeout=20) as resp:
         return json.load(resp)
+
+
+def refusal(e):
+    """GitHub's own reason for a 403, or "" if it is the rate limit or gives none."""
+    try:
+        message = " ".join(json.load(e)["message"].split())
+        limited = e.headers.get("X-RateLimit-Remaining") == "0" or "rate limit" in message.lower()
+    except Exception:  # no body, or not the JSON the API sends
+        return ""
+    return "" if limited else message
 
 
 def _date(s):
@@ -84,7 +96,8 @@ def render(result):
 
 def fail(repo, error, hint="", as_json=False):
     if as_json:
-        print(json.dumps({"repo": repo, "error": error + hint}))
+        # with no "warnings", `jq '.warnings | length'` prints 0, as for a clean repository
+        print(json.dumps({"repo": repo, "error": error + hint, "warnings": ["check failed: " + error + hint]}))
     else:
         print(f"FAIL {repo}: {error}{hint}" if repo else f"FAIL {error}")
     return 1
@@ -114,6 +127,8 @@ def main(argv):
         data = fetch(owner, repo)
     except urllib.error.HTTPError as e:
         hint = " (API rate limit: retry later or set GITHUB_TOKEN or GH_TOKEN)" if e.code in (403, 429) else ""
+        if e.code == 403 and (reason := refusal(e)):
+            hint = f" ({reason})"
         if e.code == 401:
             hint = " (bad or expired GITHUB_TOKEN or GH_TOKEN: fix it or unset it)"
         return fail(f"{owner}/{repo}", f"HTTP {e.code}", hint, as_json)

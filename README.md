@@ -1,15 +1,27 @@
+English | [Español](README.es.md)
+
 # repo-quick-check
 
-Check a GitHub repository in a few seconds before you add it as a dependency or copy its code. One file, standard library only.
+Check a GitHub repository in a few seconds before you add it as a dependency or copy its code. One file, standard library only. You need git and Python 3.10 or newer.
+
+```sh
+git clone https://github.com/mateopinto56-go/repo-quick-check.git && cd repo-quick-check
+```
 
 ```sh
 python3 repo_quick_check.py https://github.com/psf/requests
-# OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
-
 python3 repo_quick_check.py some/abandoned-repo --json
 ```
 
-`some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO` or a github.com URL. A repository GitHub cannot find prints `FAIL ...: HTTP 404` (with `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404"}`) and exits `1`.
+The first command prints a line like this, with the figures of the day you run it:
+
+```text
+OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
+```
+
+If there are warnings, the line starts with `WARN` and lists them first.
+
+`some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO`, a github.com URL or an SSH address (`git@github.com:OWNER/REPO.git`). A repository GitHub cannot find prints `FAIL ...: HTTP 404` (with `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404", "warnings": ["check failed: HTTP 404"]}`) and exits `1`.
 
 ## What it flags
 
@@ -18,10 +30,10 @@ python3 repo_quick_check.py some/abandoned-repo --json
 | unclear license | no license, or GitHub cannot identify it |
 | archived | the owner archived the repository |
 | no push for N days | last push more than a year ago |
-| suspicious growth | 500+ stars in under 60 days |
+| suspicious growth | 500+ stars in a repository less than 60 days old |
 | little adoption | under 10 stars after 30 days |
 
-A warning is a reason to look closer, not a verdict.
+A warning is a reason to look closer, not a verdict. The tool reads the current star total, not its history, so a sudden jump in an older repository gives no warning.
 
 The `issues+PRs` figure is GitHub's `open_issues_count`, which counts open pull requests as issues.
 

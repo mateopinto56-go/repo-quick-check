@@ -136,6 +136,19 @@ class Cli(unittest.TestCase):
         self.assertIn("HTTP 403", out)
         self.assertIn("GITHUB_TOKEN", out)
 
+    def test_403_that_is_not_the_rate_limit_shows_the_reason(self):
+        def answer(message, remaining):
+            body = io.BytesIO(json.dumps({"message": message}).encode())
+            return urllib.error.HTTPError("https://api.github.com/repos/o/r", 403, "x", {"X-RateLimit-Remaining": remaining}, body)
+        for message, remaining, limit in (("Repository access blocked", "4999", False), ("API rate limit exceeded for 192.0.2.1.", "0", True),
+                                          ("You have exceeded a secondary rate limit.", "4999", True), ("Forbidden", "0", True)):
+            with self.subTest(message=message), mock.patch.object(rqc, "fetch", side_effect=answer(message, remaining)):
+                code, out = run(["o/r"])
+                self.assertEqual(code, 1)
+                self.assertEqual("API rate limit: retry later" in out, limit, out)
+                if not limit:
+                    self.assertEqual(out, f"FAIL o/r: HTTP 403 ({message})\n")
+
     def test_bad_token_hint(self):
         with mock.patch.object(rqc, "fetch", side_effect=http_error(401)):
             code, out = run(["o/r"])
@@ -203,6 +216,7 @@ class JsonFailures(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual(data["repo"], name)
         self.assertIn(error, data["error"])
+        self.assertEqual(data["warnings"], ["check failed: " + data["error"]])  # an empty or missing list would read as a clean repository
 
     def test_bad_input(self):
         self.check(["--json", "not a repo"], None, "not a GitHub repository")
@@ -211,6 +225,30 @@ class JsonFailures(unittest.TestCase):
         for exc, error in ((http_error(404), "HTTP 404"), (urllib.error.URLError("down"), "URLError")):
             with mock.patch.object(rqc, "fetch", side_effect=exc):
                 self.check(["o/r", "--json"], "o/r", error)
+
+
+class TokenTest(unittest.TestCase):
+    def sent(self, **env):
+        """The Authorization header that reaches the connection; nothing leaves the machine."""
+        seen, conn = {}, rqc.urllib.request.http.client.HTTPSConnection
+        real = conn.putheader
+
+        def putheader(self, name, *values):  # the real one refuses a line break
+            real(self, name, *values); seen[name] = values[0]
+        with mock.patch.dict(os.environ, env), mock.patch.object(conn, "putheader", putheader), \
+             mock.patch.object(conn, "connect", side_effect=OSError("no network")):
+            for k in {"GITHUB_TOKEN", "GH_TOKEN"} - set(env):
+                os.environ.pop(k, None)
+            with self.assertRaises(rqc.urllib.error.URLError):
+                rqc.fetch("o", "r")
+        return seen.get("Authorization")
+
+    def test_line_break_around_the_token_is_ignored(self):
+        for value in ("abc", "abc\n", "abc\r", "abc\r\n", " abc "):
+            with self.subTest(value):
+                self.assertEqual(self.sent(GITHUB_TOKEN=value), "Bearer abc")
+        self.assertEqual(self.sent(GITHUB_TOKEN="\r\n", GH_TOKEN="abc\n"), "Bearer abc")  # blank counts as not set
+        self.assertIsNone(self.sent(GITHUB_TOKEN="\n"))
 
 
 if __name__ == "__main__":
