@@ -8,6 +8,12 @@ export function parseRepo(text) {
   return m ? [m[1], m[2]] : null;
 }
 
+// GitHub's own reason for a 403, or "" if it is the rate limit or gives none.
+export function refusal(body, remaining) {
+  const message = typeof body?.message === "string" ? body.message.trim().split(/\s+/).join(" ") : "";
+  return remaining === "0" || /rate limit/i.test(message) ? "" : message;
+}
+
 export function assess(data, now = new Date()) {
   const days = (since) => Math.floor((now - new Date(since)) / 86400000);
   const idle = days(data.pushed_at ?? data.created_at), age = days(data.created_at);

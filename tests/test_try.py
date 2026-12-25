@@ -1,4 +1,5 @@
 """try/check.js, the copy of the rules that runs in the browser, has to say the same as repo_quick_check.py."""
+import io
 import json
 import shutil
 import subprocess
@@ -43,6 +44,19 @@ class SameAnswers(unittest.TestCase):
         for repo, js in zip(repos, got["lines"]):
             with self.subTest(repo=repo):
                 self.assertEqual(js, rqc.render(rqc.assess(repo, now)))
+
+    def test_browser_and_command_give_the_same_reason_for_a_403(self):
+        cases = [("Repository access blocked", "42"), ("Two\n  lines", "42"), ("API rate limit exceeded for 1.2.3.4", "42"),
+                 ("You have exceeded a secondary rate limit", "42"), ("Repository access blocked", "0"), (None, "42")]
+        code = """import { refusal } from %s;
+console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([m, left]) => refusal(m === null ? {} : { message: m }, left))));""" % json.dumps((ROOT / "try" / "check.js").as_uri())
+        run = subprocess.run(["node", "--input-type=module", "-e", code, json.dumps(cases)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        for (message, left), js in zip(cases, json.loads(run.stdout)):
+            with self.subTest(message=message, left=left):
+                e = io.BytesIO(json.dumps({} if message is None else {"message": message}).encode())
+                e.headers = {"X-RateLimit-Remaining": left}
+                self.assertEqual(js, rqc.refusal(e))
 
 
 if __name__ == "__main__":
