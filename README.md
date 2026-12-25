@@ -4,6 +4,18 @@ English | [Español](README.es.md)
 
 Check a GitHub repository in a few seconds before you add it as a dependency or copy its code. One file, standard library only. You need git and Python 3.10 or newer.
 
+## Try it with one command
+
+```sh
+uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.3.0/repo_quick_check.py psf/requests
+```
+
+Replace `psf/requests` with the repository you want to check. You need [uv](https://docs.astral.sh/uv/); there is nothing to clone.
+
+![Terminal: repo-quick-check prints one line about psf/requests](docs/demo.gif)
+
+To keep a copy, clone it:
+
 ```sh
 git clone https://github.com/mateopinto56-go/repo-quick-check.git && cd repo-quick-check
 ```

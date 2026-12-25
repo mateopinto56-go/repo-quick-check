@@ -4,6 +4,18 @@
 
 Revisa un repositorio de GitHub en unos segundos antes de añadirlo como dependencia o copiar su código. Es un solo archivo y solo usa la biblioteca estándar. Necesitas git y Python 3.10 o posterior.
 
+## Pruébalo con una sola orden
+
+```sh
+uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.3.0/repo_quick_check.py psf/requests
+```
+
+Cambia `psf/requests` por el repositorio que quieras revisar. Necesitas [uv](https://docs.astral.sh/uv/); no hay que clonar nada.
+
+![Terminal: repo-quick-check muestra una línea sobre psf/requests](docs/demo.gif)
+
+Para tener una copia, clónalo:
+
 ```sh
 git clone https://github.com/mateopinto56-go/repo-quick-check.git && cd repo-quick-check
 ```
