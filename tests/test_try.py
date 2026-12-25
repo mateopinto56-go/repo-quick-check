@@ -1,12 +1,15 @@
 """try/check.js, the copy of the rules that runs in the browser, has to say the same as repo_quick_check.py."""
+import contextlib
 import io
 import json
 import shutil
 import subprocess
 import sys
 import unittest
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -57,6 +60,21 @@ console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([m, left]) => refusa
                 e = io.BytesIO(json.dumps({} if message is None else {"message": message}).encode())
                 e.headers = {"X-RateLimit-Remaining": left}
                 self.assertEqual(js, rqc.refusal(e))
+
+    def test_browser_and_command_blame_the_rate_limit_in_the_same_cases(self):
+        cases = [(status, message, left) for status in (403, 404, 429, 500) for left in ("0", "42")
+                 for message in ("Not Found", "You have exceeded a secondary rate limit", None)]
+        code = """import { hint } from %s;
+console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([s, m, left]) => hint(s, m === null ? null : { message: m }, left))));""" % json.dumps((ROOT / "try" / "check.js").as_uri())
+        run = subprocess.run(["node", "--input-type=module", "-e", code, json.dumps(cases)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        for (status, message, left), js in zip(cases, json.loads(run.stdout)):
+            with self.subTest(status=status, message=message, left=left):
+                body = io.BytesIO(b"" if message is None else json.dumps({"message": message}).encode())
+                error, out = urllib.error.HTTPError("https://api.github.com/", status, "", {"X-RateLimit-Remaining": left}, body), io.StringIO()
+                with mock.patch.object(rqc, "fetch", side_effect=error), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                    rqc.main(["a/b"])
+                self.assertEqual("(API rate limit" in js, "(API rate limit" in out.getvalue(), out.getvalue())
 
 
 if __name__ == "__main__":

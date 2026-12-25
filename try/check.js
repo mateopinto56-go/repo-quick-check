@@ -14,6 +14,14 @@ export function refusal(body, remaining) {
   return remaining === "0" || /rate limit/i.test(message) ? "" : message;
 }
 
+// What to add after the HTTP code. The command blames the rate limit in the same cases.
+export function hint(status, body, remaining) {
+  if (status === 404) return " (it does not exist, or it is private)";
+  const reason = status === 403 ? refusal(body, remaining) : "";
+  if (reason) return ` (${reason})`;
+  return status === 403 || status === 429 ? " (API rate limit: retry later, or use the command with a token)" : "";
+}
+
 export function assess(data, now = new Date()) {
   const days = (since) => Math.floor((now - new Date(since)) / 86400000);
   const idle = days(data.pushed_at ?? data.created_at), age = days(data.created_at);
