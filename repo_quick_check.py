@@ -112,11 +112,7 @@ def main(argv):
     if any(a in ("-h", "--help") for a in args):
         print(__doc__.strip())
         return 0
-    if any(a.startswith("-") for a in args):
-        # a flag we do not know is a usage error, not a repository name
-        print(__doc__.strip())
-        return 2
-    if len(args) != 1:
+    if len(args) != 1 or args[0].startswith("-"):  # a flag we do not know is not a repository name
         print(__doc__.strip())
         return 2
     parsed = parse_repo(args[0])

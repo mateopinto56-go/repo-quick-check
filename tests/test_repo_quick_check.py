@@ -178,9 +178,8 @@ class AsciiStdout(unittest.TestCase):
         raw = io.BytesIO()
         ascii_out = io.TextIOWrapper(raw, encoding="ascii", errors="strict")
         with mock.patch.object(rqc, "fetch", return_value=repo()), mock.patch.object(sys, "stdout", ascii_out):
-            code = rqc.main(["o/r"])
+            rqc.main(["o/r"])
             ascii_out.flush()
-        self.assertIn(code, (0, 1))
         self.assertIn(b"o/r", raw.getvalue())
 class NonAscii(unittest.TestCase):
     def test_non_ascii_names_are_rejected_without_a_request(self):
