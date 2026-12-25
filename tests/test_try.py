@@ -1,0 +1,49 @@
+"""try/check.js, the copy of the rules that runs in the browser, has to say the same as repo_quick_check.py."""
+import json
+import shutil
+import subprocess
+import sys
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import repo_quick_check as rqc  # noqa: E402
+
+NOW = "2026-12-25T12:00:00Z"
+NAMES = ["a/b", " a/b.git ", "a/b/", "https://github.com/a/b/issues?q=1", "HTTPS://WWW.GitHub.com/a/b.git", "git@GitHub.com:a/b.git",
+         "GIT@github.com:a/b", "ssh://git@github.com/a/b", "github.com/a", "a", "", "https://gitlab.com/a/b", "a/b c", "\u00e1/b"]
+BASE = {"full_name": "a/b", "created_at": "2020-01-01T00:00:00Z", "pushed_at": "2026-12-20T13:00:00Z", "stargazers_count": 50,
+        "open_issues_count": 3, "archived": False, "license": {"spdx_id": "MIT"}}
+CHANGES = [{}, {"license": None}, {"license": {"spdx_id": "NOASSERTION"}}, {"archived": True}, {"pushed_at": None},
+           {"pushed_at": "2025-12-25T12:00:00Z"}, {"pushed_at": "2025-12-24T12:00:00Z"}, {"pushed_at": "2025-12-24T12:00:01Z"},
+           {"stargazers_count": 500, "created_at": "2026-10-27T12:00:00Z"}, {"stargazers_count": 500, "created_at": "2026-10-26T12:00:00Z"},
+           {"stargazers_count": 9}, {"stargazers_count": 10}, {"stargazers_count": 9, "created_at": "2026-11-25T12:00:00Z"},
+           {"stargazers_count": 0, "license": None, "archived": True, "pushed_at": "2021-01-01T00:00:00Z"}]
+JS = """
+import { assess, parseRepo, render } from %s;
+const { names, repos, now } = JSON.parse(process.argv[1]);
+console.log(JSON.stringify({ names: names.map(parseRepo), lines: repos.map((r) => render(assess(r, new Date(now)))) }));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
+class SameAnswers(unittest.TestCase):
+    def test_browser_and_command_agree(self):
+        repos = [{**BASE, **c} for c in CHANGES]
+        code = JS % json.dumps((ROOT / "try" / "check.js").as_uri())
+        run = subprocess.run(["node", "--input-type=module", "-e", code, json.dumps({"names": NAMES, "repos": repos, "now": NOW})],
+                             capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        got, now = json.loads(run.stdout), datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
+        for name, js in zip(NAMES, got["names"]):
+            with self.subTest(name=name):
+                self.assertEqual(js, list(rqc.parse_repo(name) or []) or None)
+        for repo, js in zip(repos, got["lines"]):
+            with self.subTest(repo=repo):
+                self.assertEqual(js, rqc.render(rqc.assess(repo, now)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,26 @@
+// The same rules as repo_quick_check.py, for the browser. tests/test_try.py runs both on the same data.
+const SLUG = /^([\w-]+)\/([\w.-]+?)(?:\.git)?\/?$/;
+const URL_ = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$/i;
+const SSH = /^(?:git@[Gg][Ii][Tt][Hh][Uu][Bb]\.[Cc][Oo][Mm]:|ssh:\/\/git@[Gg][Ii][Tt][Hh][Uu][Bb]\.[Cc][Oo][Mm]\/)([\w-]+)\/([\w.-]+?)(?:\.git)?\/?$/;
+
+export function parseRepo(text) {
+  const t = text.trim(), m = SLUG.exec(t) || URL_.exec(t) || SSH.exec(t);
+  return m ? [m[1], m[2]] : null;
+}
+
+export function assess(data, now = new Date()) {
+  const days = (since) => Math.floor((now - new Date(since)) / 86400000);
+  const idle = days(data.pushed_at ?? data.created_at), age = days(data.created_at);
+  const license = data.license?.spdx_id || "NONE", stars = data.stargazers_count ?? 0, warnings = [];
+  if (license === "NONE" || license === "NOASSERTION") warnings.push("unclear license");
+  if (data.archived) warnings.push("archived");
+  if (idle > 365) warnings.push(`no push for ${idle} days`);
+  if (stars >= 500 && age < 60) warnings.push(`${stars} stars in ${age} days (suspicious growth)`);
+  if (stars < 10 && age > 30) warnings.push("little adoption");
+  return { repo: data.full_name, license, last_push: data.pushed_at?.slice(0, 10) ?? null, open_issues: data.open_issues_count, stars, age_days: age, warnings };
+}
+
+export function render(r) {
+  const summary = `${r.repo} \u00b7 license ${r.license} \u00b7 last push ${r.last_push ?? "unknown"} \u00b7 issues+PRs ${r.open_issues} \u00b7 stars ${r.stars} \u00b7 age ${r.age_days} d`;
+  return r.warnings.length ? `WARN ${r.warnings.join("; ")} \u00b7 ${summary}` : `OK ${summary}`;
+}

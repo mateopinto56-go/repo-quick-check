@@ -14,6 +14,8 @@ Cambia `psf/requests` por el repositorio que quieras revisar. Necesitas [uv](htt
 
 ![Terminal: repo-quick-check muestra una línea sobre psf/requests](docs/demo.gif)
 
+O [pruébalo en el navegador](https://mateopinto56-go.github.io/repo-quick-check/try/), sin instalar nada (la página está en inglés).
+
 Para tener una copia, clónalo:
 
 ```sh
