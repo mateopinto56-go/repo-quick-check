@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Look at a repository before you depend on it</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="try.css">
+<script type="module" src="try.js"></script>
+</head>
+<body>
+<main>
+<h1>Look at a repository before you depend on it</h1>
+<p>Type a public GitHub repository. Your browser asks the GitHub API for it and shows the same line as the command when GitHub finds it.</p>
+<form id="form">
+<label for="in">Repository</label>
+<input id="in" value="psf/requests" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button>Check the repository</button>
+</form>
+<output id="out" for="in" aria-live="polite">The answer appears here.</output>
+<noscript><p>This page needs JavaScript. The command in the README does not.</p></noscript>
+<p class="note">It does not read the code and it is not a security audit. GitHub allows 60 questions an hour from one address without a token. This page has no place for a token: use the command for that.</p>
+<p><a href="https://github.com/mateopinto56-go/repo-quick-check">repo-quick-check on GitHub</a></p>
+</main>
+</body>
+</html>
