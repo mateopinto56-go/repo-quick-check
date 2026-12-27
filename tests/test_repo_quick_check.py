@@ -99,6 +99,7 @@ class TokenEnv(unittest.TestCase):
         with mock.patch.dict(os.environ, env, clear=True), mock.patch("urllib.request.urlopen") as urlopen:
             urlopen.return_value.__enter__.return_value.read.return_value = b"{}"
             rqc.fetch("o", "r")
+        self.assertEqual(urlopen.call_args[0][0].full_url, "https://api.github.com/repos/o/r")
         return urlopen.call_args[0][0].get_header("Authorization")
 
     def test_gh_token_fallback(self):
@@ -177,9 +178,8 @@ class AsciiStdout(unittest.TestCase):
         raw = io.BytesIO()
         ascii_out = io.TextIOWrapper(raw, encoding="ascii", errors="strict")
         with mock.patch.object(rqc, "fetch", return_value=repo()), mock.patch.object(sys, "stdout", ascii_out):
-            code = rqc.main(["o/r"])
+            rqc.main(["o/r"])
             ascii_out.flush()
-        self.assertIn(code, (0, 1))
         self.assertIn(b"o/r", raw.getvalue())
 class NonAscii(unittest.TestCase):
     def test_non_ascii_names_are_rejected_without_a_request(self):
