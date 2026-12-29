@@ -41,10 +41,10 @@ If there are warnings, the line starts with `WARN` and lists them first.
 
 | Warning | Rule |
 | --- | --- |
-| unclear license | GitHub found no license, or there is one that it does not recognize, as in curl, Node.js and PostgreSQL. The warning says which (not in v0.3.0 yet): without a license, [you may not reuse the code](https://choosealicense.com/no-permission/); with one that GitHub does not recognize, read it |
+| unclear license | GitHub found no license, or there is one that it does not recognize, as in curl, Node.js and PostgreSQL. The warning says which: without a license, [you may not reuse the code](https://choosealicense.com/no-permission/); with one that GitHub does not recognize, read it |
 | archived | the owner archived the repository |
 | no push for N days | last push more than a year ago |
-| no commit on BRANCH for N days (not in v0.3.0 yet) | somebody pushed less than a year ago, but the last commit on the default branch is older: GitHub counts pushes to any branch, also those of bots |
+| no commit on BRANCH for N days | somebody pushed less than a year ago, but the last commit on the default branch is older: GitHub counts pushes to any branch, also those of bots |
 | suspicious growth | 500+ stars in a repository less than 60 days old |
 | little adoption | under 10 stars after 30 days |
 
