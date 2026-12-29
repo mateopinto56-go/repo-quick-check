@@ -7,7 +7,7 @@ Revisa un repositorio de GitHub en unos segundos antes de añadirlo como depende
 ## Pruébalo con una sola orden
 
 ```sh
-uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.3.0/repo_quick_check.py psf/requests
+uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.4.0/repo_quick_check.py psf/requests
 ```
 
 Cambia `psf/requests` por el repositorio que quieras revisar. Necesitas [uv](https://docs.astral.sh/uv/); no hay que clonar nada.

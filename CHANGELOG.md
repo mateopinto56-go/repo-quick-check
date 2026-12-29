@@ -2,7 +2,7 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [v0.4.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.4.0) - 2026-12-30
 
 - New: a [page](https://mateopinto56-go.github.io/repo-quick-check/try/) to try it in the browser, with nothing to install.
 - New warning: `no commit on BRANCH for N days`. A project that nobody touches could pass because GitHub's last push counts every branch, also those of bots. `--json` has a new field, `last_commit`. **A repository that passed may give a warning now**, and each check makes two calls to the API instead of one.
