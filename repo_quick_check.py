@@ -76,8 +76,10 @@ def assess(data, now=None):
     license_id = (data.get("license") or {}).get("spdx_id") or "NONE"
     stars = data.get("stargazers_count", 0)
     warnings = []
-    if license_id in ("NONE", "NOASSERTION"):
-        warnings.append("unclear license")
+    if license_id == "NONE":
+        warnings.append("unclear license: GitHub found none")
+    elif license_id == "NOASSERTION":  # curl, Node.js and PostgreSQL, for example: a license of their own, or more than one
+        warnings.append("unclear license: there is one, but GitHub does not recognize it, so read it")
     if data.get("archived"):
         warnings.append("archived")
     if idle_days > 365:

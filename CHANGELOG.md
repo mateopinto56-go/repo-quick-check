@@ -5,6 +5,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 ## Unreleased
 
 - New warning: `no commit on BRANCH for N days`. A project that nobody touches could pass because GitHub's last push counts every branch, also those of bots. `--json` has a new field, `last_commit`. **A repository that passed may give a warning now**, and each check makes two calls to the API instead of one.
+- `unclear license` says now which of the two it is: GitHub found no license, or there is one that it does not recognize. The first means that you may not reuse the code; the second, as in curl, Node.js and PostgreSQL, that you have to read it. The exit code does not change.
 
 ## [v0.3.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.3.0) - 2026-12-23
 

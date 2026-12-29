@@ -43,7 +43,7 @@ Los mensajes del programa salen en inglés.
 
 | Aviso | Cuándo sale |
 | --- | --- |
-| `unclear license` (licencia poco clara) | no hay licencia o GitHub no la reconoce |
+| `unclear license` (licencia poco clara) | GitHub no encontró licencia, o hay una que no reconoce, como en curl, Node.js y PostgreSQL. El aviso dice cuál de las dos (todavía no en la v0.3.0): sin licencia, [no puedes reutilizar el código](https://choosealicense.com/no-permission/); con una que GitHub no reconoce, léela |
 | `archived` (archivado) | el dueño archivó el repositorio |
 | `no push for N days` (N días sin cambios) | el último push fue hace más de un año |
 | `no commit on BRANCH for N days` (N días sin commits en la rama principal; aún no está en la v0.3.0) | hubo un push hace menos de un año, pero el último commit de la rama principal es más antiguo: GitHub cuenta los push a cualquier rama, también los de robots |

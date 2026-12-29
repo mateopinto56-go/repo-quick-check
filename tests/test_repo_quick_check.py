@@ -70,7 +70,8 @@ class Assess(unittest.TestCase):
         self.assertEqual(rqc.assess(repo(), NOW)["warnings"], [])
 
     def test_missing_license(self):
-        self.assertIn("unclear license", rqc.assess(repo(license=None), NOW)["warnings"])
+        self.assertIn("unclear license: GitHub found none", rqc.assess(repo(license=None), NOW)["warnings"])
+        self.assertIn("unclear license: there is one, but GitHub does not recognize it, so read it", rqc.assess(repo(license={"spdx_id": "NOASSERTION"}), NOW)["warnings"])
 
     def test_archived_and_stale(self):
         w = rqc.assess(repo(archived=True, pushed_at="2024-06-01T00:00:00Z"), NOW)["warnings"]
