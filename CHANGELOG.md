@@ -2,6 +2,10 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- New warning: `no commit on BRANCH for N days`. A project that nobody touches could pass because GitHub's last push counts every branch, also those of bots. `--json` has a new field, `last_commit`. **A repository that passed may give a warning now**, and each check makes two calls to the API instead of one.
+
 ## [v0.3.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.3.0) - 2026-12-23
 
 Adds SSH addresses and `GH_TOKEN`, and prints most failures as JSON when you ask for `--json`. v0.2.0 printed them as plain text.

@@ -2,8 +2,8 @@
 """repo-quick-check OWNER/REPO | URL [--json]
 
 Quick sanity check of a GitHub repository before you adopt it, using the
-public REST API. Looks at license, last push, archive state, open issues and
-star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
+public REST API. Looks at license, last push, last commit on the default branch,
+archive state, open issues and star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
 
 Exit codes: 0 = OK, 1 = warnings or failure, 2 = usage error.
 Growth is the current star total against the repository's age, not star history.
@@ -28,15 +28,25 @@ def parse_repo(text):
     return m.groups() if m else None
 
 
-def fetch(owner, repo):
+def fetch(owner, repo, path=""):
     headers = {"User-Agent": "repo-quick-check", "Accept": "application/vnd.github+json"}
     # a secret pasted with its line break, or a .env file with CRLF, is not a valid header value
     token = os.environ.get("GITHUB_TOKEN", "").strip() or os.environ.get("GH_TOKEN", "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}", headers=headers)
+    req = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}{path}", headers=headers)
     with urllib.request.urlopen(req, timeout=20) as resp:
         return json.load(resp)
+
+
+def last_commit(owner, repo):
+    """Date of the last commit on the default branch, or None if the repository is empty. `pushed_at` counts every branch, also those of bots."""
+    try:
+        return fetch(owner, repo, "/commits?per_page=1")[0]["commit"]["committer"]["date"]
+    except urllib.error.HTTPError as e:
+        if e.code == 409:  # empty repository
+            return None
+        raise
 
 
 def refusal(e):
@@ -60,6 +70,7 @@ def assess(data, now=None):
     pushed = _date(data["pushed_at"]) if data["pushed_at"] is not None else None
     idle_days = (now - (pushed or created)).days
     age_days = (now - created).days
+    commit = data.get("last_commit")
     license_id = (data.get("license") or {}).get("spdx_id") or "NONE"
     stars = data.get("stargazers_count", 0)
     warnings = []
@@ -69,6 +80,8 @@ def assess(data, now=None):
         warnings.append("archived")
     if idle_days > 365:
         warnings.append(f"no push for {idle_days} days")
+    elif commit and (now - _date(commit)).days > 365:
+        warnings.append(f"no commit on {data['default_branch']} for {(now - _date(commit)).days} days")
     if stars >= 500 and age_days < 60:
         warnings.append(f"{stars} stars in {age_days} days (suspicious growth)")
     if stars < 10 and age_days > 30:
@@ -77,6 +90,7 @@ def assess(data, now=None):
         "repo": data.get("full_name"),
         "license": license_id,
         "last_push": pushed.date().isoformat() if pushed else None,
+        "last_commit": commit[:10] if commit else None,
         "open_issues": data.get("open_issues_count"),
         "stars": stars,
         "age_days": age_days,
@@ -121,6 +135,7 @@ def main(argv):
     owner, repo = parsed
     try:
         data = fetch(owner, repo)
+        data["last_commit"] = last_commit(owner, repo)
     except urllib.error.HTTPError as e:
         hint = " (API rate limit: retry later or set GITHUB_TOKEN or GH_TOKEN)" if e.code in (403, 429) else ""
         if e.code == 403 and (reason := refusal(e)):

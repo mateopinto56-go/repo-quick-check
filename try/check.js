@@ -29,9 +29,10 @@ export function assess(data, now = new Date()) {
   if (license === "NONE" || license === "NOASSERTION") warnings.push("unclear license");
   if (data.archived) warnings.push("archived");
   if (idle > 365) warnings.push(`no push for ${idle} days`);
+  else if (data.last_commit && days(data.last_commit) > 365) warnings.push(`no commit on ${data.default_branch} for ${days(data.last_commit)} days`);
   if (stars >= 500 && age < 60) warnings.push(`${stars} stars in ${age} days (suspicious growth)`);
   if (stars < 10 && age > 30) warnings.push("little adoption");
-  return { repo: data.full_name, license, last_push: data.pushed_at?.slice(0, 10) ?? null, open_issues: data.open_issues_count, stars, age_days: age, warnings };
+  return { repo: data.full_name, license, last_push: data.pushed_at?.slice(0, 10) ?? null, last_commit: data.last_commit?.slice(0, 10) ?? null, open_issues: data.open_issues_count, stars, age_days: age, warnings };
 }
 
 export function render(r) {

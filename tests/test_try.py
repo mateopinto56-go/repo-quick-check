@@ -19,11 +19,12 @@ NOW = "2026-12-25T12:00:00Z"
 NAMES = ["a/b", " a/b.git ", "a/b/", "https://github.com/a/b/issues?q=1", "HTTPS://WWW.GitHub.com/a/b.git", "git@GitHub.com:a/b.git",
          "GIT@github.com:a/b", "ssh://git@github.com/a/b", "github.com/a", "a", "", "https://gitlab.com/a/b", "a/b c", "\u00e1/b"]
 BASE = {"full_name": "a/b", "created_at": "2020-01-01T00:00:00Z", "pushed_at": "2026-12-20T13:00:00Z", "stargazers_count": 50,
-        "open_issues_count": 3, "archived": False, "license": {"spdx_id": "MIT"}}
+        "open_issues_count": 3, "archived": False, "license": {"spdx_id": "MIT"}, "default_branch": "main"}
 CHANGES = [{}, {"license": None}, {"license": {"spdx_id": "NOASSERTION"}}, {"archived": True}, {"pushed_at": None},
            {"pushed_at": "2025-12-25T12:00:00Z"}, {"pushed_at": "2025-12-24T12:00:00Z"}, {"pushed_at": "2025-12-24T12:00:01Z"},
            {"stargazers_count": 500, "created_at": "2026-10-27T12:00:00Z"}, {"stargazers_count": 500, "created_at": "2026-10-26T12:00:00Z"},
-           {"stargazers_count": 9}, {"stargazers_count": 10}, {"stargazers_count": 9, "created_at": "2026-11-25T12:00:00Z"},
+           {"last_commit": "2022-03-13T10:00:00Z"}, {"last_commit": "2025-12-25T12:00:00Z"}, {"last_commit": "2025-12-24T12:00:00Z"},
+           {"last_commit": "2022-03-13T10:00:00Z", "pushed_at": "2023-01-01T00:00:00Z"}, {"stargazers_count": 9}, {"stargazers_count": 10}, {"stargazers_count": 9, "created_at": "2026-11-25T12:00:00Z"},
            {"stargazers_count": 0, "license": None, "archived": True, "pushed_at": "2021-01-01T00:00:00Z"}]
 JS = """
 import { assess, parseRepo, render } from %s;

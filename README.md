@@ -44,6 +44,7 @@ If there are warnings, the line starts with `WARN` and lists them first.
 | unclear license | no license, or GitHub cannot identify it |
 | archived | the owner archived the repository |
 | no push for N days | last push more than a year ago |
+| no commit on BRANCH for N days | somebody pushed less than a year ago, but the last commit on the default branch is older: GitHub counts pushes to any branch, also those of bots |
 | suspicious growth | 500+ stars in a repository less than 60 days old |
 | little adoption | under 10 stars after 30 days |
 
@@ -63,7 +64,7 @@ With `--json`, `repo` is `null` in a failure when the input is not a GitHub repo
 
 ## Rate limit
 
-Unauthenticated calls to the GitHub API are limited per hour. Export `GITHUB_TOKEN` (or `GH_TOKEN`, the variable the GitHub CLI reads) to raise the limit; `GITHUB_TOKEN` wins if both are set; the token only needs public read access.
+Each check makes two calls. Unauthenticated calls to the GitHub API are limited per hour, to 60. Export `GITHUB_TOKEN` (or `GH_TOKEN`, the variable the GitHub CLI reads) to raise the limit; `GITHUB_TOKEN` wins if both are set; the token only needs public read access.
 
 ## Tests
 
