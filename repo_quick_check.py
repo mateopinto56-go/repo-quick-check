@@ -42,7 +42,9 @@ def fetch(owner, repo, path=""):
 def last_commit(owner, repo):
     """Date of the last commit on the default branch, or None if the repository is empty. `pushed_at` counts every branch, also those of bots."""
     try:
-        return fetch(owner, repo, "/commits?per_page=1")[0]["commit"]["committer"]["date"]
+        date = fetch(owner, repo, "/commits?per_page=1")[0]["commit"]["committer"]["date"]
+        _date(date)  # an answer without a date is a failure, not an OK
+        return date
     except urllib.error.HTTPError as e:
         if e.code == 409:  # empty repository
             return None

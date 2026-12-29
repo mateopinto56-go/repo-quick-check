@@ -234,6 +234,10 @@ class LastCommit(unittest.TestCase):
         self.assertEqual(urlopen.call_args[0][0].full_url, "https://api.github.com/repos/o/r/commits?per_page=1")
         with mock.patch("urllib.request.urlopen", side_effect=http_error(409)):
             self.assertIsNone(last_commit("o", "r"))  # an empty repository
+        for answer in ([], {}, [{"commit": {"committer": {"date": None}}}], [{"commit": {"committer": {"date": "soon"}}}]):
+            with mock.patch.object(rqc, "fetch", side_effect=[repo(), answer]), mock.patch.object(rqc, "last_commit", last_commit):
+                code, out = run(["o/r"])
+            self.assertEqual((code, out[:9]), (1, "FAIL o/r:"), answer)
 
     def test_a_failure_there_is_not_an_ok(self):
         with mock.patch.object(rqc, "fetch", return_value=repo()), mock.patch.object(rqc, "last_commit", side_effect=http_error(403)):

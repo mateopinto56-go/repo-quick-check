@@ -14,7 +14,7 @@ form.addEventListener("submit", async (e) => {
     const data = r.ok ? await r.json() : null;
     if (data) {
       r = await ask("/commits?per_page=1");
-      if (r.ok) data.last_commit = (await r.json())[0]?.commit.committer.date;
+      if (r.ok && isNaN(Date.parse(data.last_commit = (await r.json())[0].commit.committer.date))) throw 0; // an answer without a date is a failure, not an OK
     }
     if (data && (r.ok || r.status === 409)) line = render(assess(data)); // 409: an empty repository
     else line = `FAIL ${name}: HTTP ${r.status}` + hint(r.status, await r.json().catch(() => null), r.headers.get("X-RateLimit-Remaining"));
