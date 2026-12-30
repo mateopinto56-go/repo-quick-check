@@ -15,7 +15,7 @@ curl -fsSO https://mateopinto56-go.github.io/repo-quick-check/repo_quick_check.p
 
 It prints the line of the picture, with the figures of today. The warning is right: its owners [deprecated Create React App in February 2025](https://react.dev/blog/2025/02/14/sunsetting-create-react-app), and the stars do not say so.
 
-Then put the repository that you want to check: `OWNER/REPO` or its address. It is one file, `repo_quick_check.py`, that stays in the folder; it installs nothing, and it only reads public data from GitHub. It needs Python 3.9 or newer, which macOS brings with the command line tools and most Linux systems already have.
+Then put the repository that you want to check: `OWNER/REPO` or its address. It is one file, `repo_quick_check.py`, that stays in the folder; it installs nothing, and it only reads from GitHub, and without a token it sees only public data. It needs Python 3.9 or newer, which macOS brings with the command line tools and most Linux systems already have.
 
 Or [try it in your browser](https://mateopinto56-go.github.io/repo-quick-check/try/). With [uv](https://docs.astral.sh/uv/), a fixed version: `uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.5.0/repo_quick_check.py OWNER/REPO`.
 
