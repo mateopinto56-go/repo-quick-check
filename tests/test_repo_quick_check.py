@@ -173,6 +173,15 @@ class Cli(unittest.TestCase):
         with mock.patch.object(rqc, "fetch", side_effect=urllib.error.URLError("down")):
             self.assertEqual(run(["o/r"]), (1, "FAIL o/r: URLError: down\n"))
 
+    def test_a_broken_token_is_never_printed(self):
+        """A line break inside the token makes Python refuse the header, and the text of that error has the token in it."""
+        for args in (["o/r"], ["o/r", "--json"]):
+            with mock.patch.dict(rqc.os.environ, {"GITHUB_TOKEN": "ghp_secret\npart"}, clear=True):
+                code, out = run(args)
+            self.assertEqual(code, 1)
+            self.assertIn("ValueError", out)
+            self.assertNotIn("secret", out)
+
     def test_json_output_and_ok_exit(self):
         with mock.patch.object(rqc, "fetch", return_value=repo(pushed_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))):
             code, out = run(["o/r", "--json"])
