@@ -18,3 +18,5 @@ if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.h
 grep -q '<main>' _site/index.html
 cp repo_quick_check.py _site/ # the short address of the README command
 bash scripts/build-try.sh
+# Our own pages pass our own check, or they are not published.
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates#v0.8.0 _site

@@ -4,7 +4,7 @@ let last = 0;
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const turn = ++last, parsed = parseRepo(input.value);
-  if (!parsed) { out.textContent = "FAIL not a GitHub repository"; input.focus(); return; }
+  if (!parsed) { out.textContent = "FAIL not a GitHub repository. Write it as owner/name, or paste its link."; input.focus(); return; }
   const name = parsed.join("/");
   out.textContent = `Asking GitHub about ${name}\u2026`;
   let line;

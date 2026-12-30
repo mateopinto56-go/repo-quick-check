@@ -15,7 +15,7 @@ curl -fsSO https://mateopinto56-go.github.io/repo-quick-check/repo_quick_check.p
 
 Imprime la línea de la imagen, con las cifras de hoy. El aviso acierta: sus dueños [dejaron de recomendar Create React App en febrero de 2025](https://react.dev/blog/2025/02/14/sunsetting-create-react-app), y las estrellas no lo dicen.
 
-Después pon el repositorio que quieras revisar: `OWNER/REPO` o su dirección. Es un solo archivo, `repo_quick_check.py`, que se queda en la carpeta; no instala nada y solo lee datos públicos de GitHub. Necesita Python 3.9 o posterior, que macOS trae con las herramientas de línea de comandos y casi todos los Linux ya tienen.
+Después pon el repositorio que quieras revisar: `OWNER/REPO` o su dirección. Es un solo archivo, `repo_quick_check.py`, que se queda en la carpeta; no instala nada y solo lee de GitHub y, sin token, solo ve datos públicos. Necesita Python 3.9 o posterior, que macOS trae con las herramientas de línea de comandos y casi todos los Linux ya tienen.
 
 O [pruébalo en el navegador](https://mateopinto56-go.github.io/repo-quick-check/try/) (en inglés). Con [uv](https://docs.astral.sh/uv/), una versión fija: `uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.5.0/repo_quick_check.py OWNER/REPO`.
 
