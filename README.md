@@ -7,7 +7,7 @@ Check a GitHub repository in a few seconds before you add it as a dependency or 
 ## Try it with one command
 
 ```sh
-uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.3.0/repo_quick_check.py psf/requests
+uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.4.0/repo_quick_check.py psf/requests
 ```
 
 Replace `psf/requests` with the repository you want to check. You need [uv](https://docs.astral.sh/uv/); there is nothing to clone.
@@ -41,9 +41,10 @@ If there are warnings, the line starts with `WARN` and lists them first.
 
 | Warning | Rule |
 | --- | --- |
-| unclear license | no license, or GitHub cannot identify it |
+| unclear license | GitHub found no license, or there is one that it does not recognize, as in curl, Node.js and PostgreSQL. The warning says which: without a license, [you may not reuse the code](https://choosealicense.com/no-permission/); with one that GitHub does not recognize, read it |
 | archived | the owner archived the repository |
 | no push for N days | last push more than a year ago |
+| no commit on BRANCH for N days | somebody pushed less than a year ago, but the last commit on the default branch is older: GitHub counts pushes to any branch, also those of bots |
 | suspicious growth | 500+ stars in a repository less than 60 days old |
 | little adoption | under 10 stars after 30 days |
 
@@ -63,7 +64,7 @@ With `--json`, `repo` is `null` in a failure when the input is not a GitHub repo
 
 ## Rate limit
 
-Unauthenticated calls to the GitHub API are limited per hour. Export `GITHUB_TOKEN` (or `GH_TOKEN`, the variable the GitHub CLI reads) to raise the limit; `GITHUB_TOKEN` wins if both are set; the token only needs public read access.
+Each check makes two calls. Unauthenticated calls to the GitHub API are limited per hour, to 60. Export `GITHUB_TOKEN` (or `GH_TOKEN`, the variable the GitHub CLI reads) to raise the limit; `GITHUB_TOKEN` wins if both are set; the token only needs public read access.
 
 ## Tests
 

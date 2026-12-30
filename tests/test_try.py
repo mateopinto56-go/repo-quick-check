@@ -19,11 +19,12 @@ NOW = "2026-12-25T12:00:00Z"
 NAMES = ["a/b", " a/b.git ", "a/b/", "https://github.com/a/b/issues?q=1", "HTTPS://WWW.GitHub.com/a/b.git", "git@GitHub.com:a/b.git",
          "GIT@github.com:a/b", "ssh://git@github.com/a/b", "github.com/a", "a", "", "https://gitlab.com/a/b", "a/b c", "\u00e1/b"]
 BASE = {"full_name": "a/b", "created_at": "2020-01-01T00:00:00Z", "pushed_at": "2026-12-20T13:00:00Z", "stargazers_count": 50,
-        "open_issues_count": 3, "archived": False, "license": {"spdx_id": "MIT"}}
+        "open_issues_count": 3, "archived": False, "license": {"spdx_id": "MIT"}, "default_branch": "main"}
 CHANGES = [{}, {"license": None}, {"license": {"spdx_id": "NOASSERTION"}}, {"archived": True}, {"pushed_at": None},
            {"pushed_at": "2025-12-25T12:00:00Z"}, {"pushed_at": "2025-12-24T12:00:00Z"}, {"pushed_at": "2025-12-24T12:00:01Z"},
            {"stargazers_count": 500, "created_at": "2026-10-27T12:00:00Z"}, {"stargazers_count": 500, "created_at": "2026-10-26T12:00:00Z"},
-           {"stargazers_count": 9}, {"stargazers_count": 10}, {"stargazers_count": 9, "created_at": "2026-11-25T12:00:00Z"},
+           {"last_commit": "2022-03-13T10:00:00Z"}, {"last_commit": "2025-12-25T12:00:00Z"}, {"last_commit": "2025-12-24T12:00:00Z"},
+           {"last_commit": "2022-03-13T10:00:00Z", "pushed_at": "2023-01-01T00:00:00Z"}, {"stargazers_count": 9}, {"stargazers_count": 10}, {"stargazers_count": 9, "created_at": "2026-11-25T12:00:00Z"},
            {"stargazers_count": 0, "license": None, "archived": True, "pushed_at": "2021-01-01T00:00:00Z"}]
 JS = """
 import { assess, parseRepo, render } from %s;
@@ -75,6 +76,26 @@ console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([s, m, left]) => hin
                 with mock.patch.object(rqc, "fetch", side_effect=error), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
                     rqc.main(["a/b"])
                 self.assertEqual("(API rate limit" in js, "(API rate limit" in out.getvalue(), out.getvalue())
+
+
+    def test_the_page_does_not_say_ok_without_the_date_of_the_last_commit(self):
+        commit = lambda date: [{"commit": {"committer": {"date": date}}}]
+        cases = [[200, commit("2020-02-02T00:00:00Z")], [409, {}], [403, {}], [500, None], [200, []], [200, {}], [200, commit(None)], [200, commit("soon")]]
+        code = """const at = { in: { value: "a/b" }, out: {}, form: { addEventListener: (_, f) => { at.ask = f; } } };
+globalThis.document = { getElementById: (id) => at[id] };
+await import(%s);
+const seen = [], [data, cases] = JSON.parse(process.argv[1]);
+for (const [status, body] of cases) {
+  globalThis.fetch = async (url) => url.includes("/commits") ? new Response(JSON.stringify(body), { status }) : Response.json(data);
+  await at.ask({ preventDefault() {} });
+  seen.push(at.out.textContent.slice(0, 27));
+}
+console.log(JSON.stringify(seen));""" % json.dumps((ROOT / "try" / "try.js").as_uri())
+        now = datetime.now(timezone.utc).isoformat()
+        run = subprocess.run(["node", "--input-type=module", "-e", code, json.dumps([{**BASE, "pushed_at": now}, cases])], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        no_date = "FAIL a/b: GitHub did not ans"[:27]
+        self.assertEqual(json.loads(run.stdout), ["WARN no commit on main for "[:27], "OK a/b \u00b7 license MIT \u00b7 last"[:27], "FAIL a/b: HTTP 403 (API rat", "FAIL a/b: HTTP 500"] + [no_date] * 4)
 
 
 if __name__ == "__main__":

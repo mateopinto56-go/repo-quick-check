@@ -2,6 +2,12 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.4.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.4.0) - 2026-12-30
+
+- New: a [page](https://mateopinto56-go.github.io/repo-quick-check/try/) to try it in the browser, with nothing to install.
+- New warning: `no commit on BRANCH for N days`. A project that nobody touches could pass because GitHub's last push counts every branch, also those of bots. `--json` has a new field, `last_commit`. **A repository that passed may give a warning now**, and each check makes two calls to the API instead of one.
+- `unclear license` says now which of the two it is: GitHub found no license, or there is one that it does not recognize. With the first, you may not reuse the code unless the author gives a license somewhere else; the second, as in curl, Node.js and PostgreSQL, means that you have to read it. The exit code does not change. **The text in `warnings` of `--json` changes**: a script that looks for exactly `unclear license` no longer finds it. Look for text that starts with it, or read `license` (`NONE` or `NOASSERTION`).
+
 ## [v0.3.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.3.0) - 2026-12-23
 
 Adds SSH addresses and `GH_TOKEN`, and prints most failures as JSON when you ask for `--json`. v0.2.0 printed them as plain text.

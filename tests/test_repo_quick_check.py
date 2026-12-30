@@ -13,6 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import repo_quick_check as rqc
 
 NOW = datetime(2026, 12, 6, tzinfo=timezone.utc)
+last_commit = rqc.last_commit
+
+
+def setUpModule():  # only LastCommit asks for it
+    patch = mock.patch.object(rqc, "last_commit", return_value=None); patch.start(); unittest.addModuleCleanup(patch.stop)
 
 
 def repo(**kw):
@@ -24,6 +29,7 @@ def repo(**kw):
         "stargazers_count": 120,
         "open_issues_count": 4,
         "archived": False,
+        "default_branch": "main",
     }
     base.update(kw)
     return base
@@ -64,7 +70,8 @@ class Assess(unittest.TestCase):
         self.assertEqual(rqc.assess(repo(), NOW)["warnings"], [])
 
     def test_missing_license(self):
-        self.assertIn("unclear license", rqc.assess(repo(license=None), NOW)["warnings"])
+        self.assertIn("unclear license: GitHub found none", rqc.assess(repo(license=None), NOW)["warnings"])
+        self.assertIn("unclear license: there is one, but GitHub does not recognize it, so read it", rqc.assess(repo(license={"spdx_id": "NOASSERTION"}), NOW)["warnings"])
 
     def test_archived_and_stale(self):
         w = rqc.assess(repo(archived=True, pushed_at="2024-06-01T00:00:00Z"), NOW)["warnings"]
@@ -207,6 +214,36 @@ class NeverPushed(unittest.TestCase):
         with self.assertRaises(KeyError):
             rqc.assess(data, NOW)
 
+
+
+class LastCommit(unittest.TestCase):
+    """GitHub's pushed_at counts every branch: a bot can push to a project that nobody has touched for years."""
+    def test_a_push_to_another_branch_does_not_hide_an_old_default_branch(self):
+        old = repo(last_commit="2022-03-13T10:00:00Z", default_branch="master")
+        self.assertEqual(rqc.assess(old, NOW)["warnings"], ["no commit on master for 1728 days"])
+        self.assertEqual(rqc.assess(old, NOW)["last_commit"], "2022-03-13")
+        self.assertEqual(rqc.assess(repo(last_commit="2026-06-01T00:00:00Z"), NOW)["warnings"], [])
+        self.assertEqual(rqc.assess(repo(last_commit=None), NOW)["warnings"], [])
+        old["pushed_at"] = "2023-01-01T00:00:00Z"
+        self.assertEqual(rqc.assess(old, NOW)["warnings"], ["no push for 1435 days"])  # said once
+
+    def test_it_is_asked_to_github(self):
+        answer = [{"commit": {"committer": {"date": "2022-03-13T10:00:00Z"}}}]
+        with mock.patch("urllib.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = json.dumps(answer).encode()
+            self.assertEqual(last_commit("o", "r"), "2022-03-13T10:00:00Z")
+        self.assertEqual(urlopen.call_args[0][0].full_url, "https://api.github.com/repos/o/r/commits?per_page=1")
+        with mock.patch("urllib.request.urlopen", side_effect=http_error(409)):
+            self.assertIsNone(last_commit("o", "r"))  # an empty repository
+        for answer in ([], {}, [{"commit": {"committer": {"date": None}}}], [{"commit": {"committer": {"date": "soon"}}}]):
+            with mock.patch.object(rqc, "fetch", side_effect=[repo(), answer]), mock.patch.object(rqc, "last_commit", last_commit):
+                code, out = run(["o/r"])
+            self.assertEqual((code, out[:9]), (1, "FAIL o/r:"), answer)
+
+    def test_a_failure_there_is_not_an_ok(self):
+        with mock.patch.object(rqc, "fetch", return_value=repo()), mock.patch.object(rqc, "last_commit", side_effect=http_error(403)):
+            code, out = run(["o/r"])
+        self.assertEqual(code, 1); self.assertTrue(out.startswith("FAIL o/r: HTTP 403"), out)
 
 
 class JsonFailures(unittest.TestCase):

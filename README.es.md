@@ -7,7 +7,7 @@ Revisa un repositorio de GitHub en unos segundos antes de añadirlo como depende
 ## Pruébalo con una sola orden
 
 ```sh
-uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.3.0/repo_quick_check.py psf/requests
+uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.4.0/repo_quick_check.py psf/requests
 ```
 
 Cambia `psf/requests` por el repositorio que quieras revisar. Necesitas [uv](https://docs.astral.sh/uv/); no hay que clonar nada.
@@ -43,9 +43,10 @@ Los mensajes del programa salen en inglés.
 
 | Aviso | Cuándo sale |
 | --- | --- |
-| `unclear license` (licencia poco clara) | no hay licencia o GitHub no la reconoce |
+| `unclear license` (licencia poco clara) | GitHub no encontró licencia, o hay una que no reconoce, como en curl, Node.js y PostgreSQL. El aviso dice cuál de las dos: sin licencia, [no puedes reutilizar el código](https://choosealicense.com/no-permission/); con una que GitHub no reconoce, léela |
 | `archived` (archivado) | el dueño archivó el repositorio |
 | `no push for N days` (N días sin cambios) | el último push fue hace más de un año |
+| `no commit on BRANCH for N days` (N días sin commits en la rama principal) | hubo un push hace menos de un año, pero el último commit de la rama principal es más antiguo: GitHub cuenta los push a cualquier rama, también los de robots |
 | `suspicious growth` (crecimiento sospechoso) | 500 estrellas o más en un repositorio con menos de 60 días |
 | `little adoption` (poco uso) | menos de 10 estrellas pasados 30 días |
 
@@ -65,7 +66,7 @@ Con `--json`, si el fallo es que la entrada no es un repositorio de GitHub, `rep
 
 ## Límite de peticiones
 
-GitHub limita por hora las llamadas a su API sin autenticar. Para subir el límite, exporta `GITHUB_TOKEN` (o `GH_TOKEN`, la variable que lee la CLI de GitHub). Si están las dos, se usa `GITHUB_TOKEN`. Al token le basta con acceso público de lectura.
+Cada comprobación hace dos llamadas. GitHub limita las llamadas a su API sin autenticar a 60 por hora. Para subir el límite, exporta `GITHUB_TOKEN` (o `GH_TOKEN`, la variable que lee la CLI de GitHub). Si están las dos, se usa `GITHUB_TOKEN`. Al token le basta con acceso público de lectura.
 
 ## Pruebas
 

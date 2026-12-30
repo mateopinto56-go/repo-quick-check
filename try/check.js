@@ -26,12 +26,14 @@ export function assess(data, now = new Date()) {
   const days = (since) => Math.floor((now - new Date(since)) / 86400000);
   const idle = days(data.pushed_at ?? data.created_at), age = days(data.created_at);
   const license = data.license?.spdx_id || "NONE", stars = data.stargazers_count ?? 0, warnings = [];
-  if (license === "NONE" || license === "NOASSERTION") warnings.push("unclear license");
+  if (license === "NONE") warnings.push("unclear license: GitHub found none");
+  else if (license === "NOASSERTION") warnings.push("unclear license: there is one, but GitHub does not recognize it, so read it");
   if (data.archived) warnings.push("archived");
   if (idle > 365) warnings.push(`no push for ${idle} days`);
+  else if (data.last_commit && days(data.last_commit) > 365) warnings.push(`no commit on ${data.default_branch} for ${days(data.last_commit)} days`);
   if (stars >= 500 && age < 60) warnings.push(`${stars} stars in ${age} days (suspicious growth)`);
   if (stars < 10 && age > 30) warnings.push("little adoption");
-  return { repo: data.full_name, license, last_push: data.pushed_at?.slice(0, 10) ?? null, open_issues: data.open_issues_count, stars, age_days: age, warnings };
+  return { repo: data.full_name, license, last_push: data.pushed_at?.slice(0, 10) ?? null, last_commit: data.last_commit?.slice(0, 10) ?? null, open_issues: data.open_issues_count, stars, age_days: age, warnings };
 }
 
 export function render(r) {
