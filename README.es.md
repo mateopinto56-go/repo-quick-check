@@ -1,22 +1,22 @@
+![La página de GitHub de react/create-react-app, con 103 mil estrellas, y debajo lo que dice repo-quick-check, en inglés: aviso, 683 días sin cambios](docs/repo-quick-check.es.webp)
+
 [English](README.md) | Español
 
 # repo-quick-check
 
-Revisa un repositorio de GitHub en unos segundos antes de añadirlo como dependencia o copiar su código. Es un solo archivo y solo usa la biblioteca estándar. Necesitas git y Python 3.10 o posterior.
+**Revisa un repositorio de GitHub antes de usarlo.** Una línea dice si tiene licencia, si alguien sigue trabajando en él y si sus estrellas crecieron demasiado rápido.
 
-## Pruébalo con una sola orden
+Pega esto en una terminal, en cualquier carpeta:
 
 ```sh
-uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.4.0/repo_quick_check.py psf/requests
+curl -fsS https://mateopinto56-go.github.io/repo-quick-check/check.py | python3 - react/create-react-app
 ```
 
-Cambia `psf/requests` por el repositorio que quieras revisar. Necesitas [uv](https://docs.astral.sh/uv/); no hay que clonar nada.
+Imprime la línea de la imagen, con las cifras de hoy. Después pon el repositorio que quieras revisar: `OWNER/REPO` o su dirección. Es un solo archivo, no instala nada y solo lee datos públicos de GitHub. Necesita Python 3.9 o posterior, que macOS trae con las herramientas de línea de comandos y casi todos los Linux ya tienen.
 
-![Terminal: repo-quick-check muestra una línea sobre psf/requests](docs/demo.gif)
+O [pruébalo en el navegador](https://mateopinto56-go.github.io/repo-quick-check/try/) (en inglés). Con [uv](https://docs.astral.sh/uv/), una versión fija: `uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.5.0/repo_quick_check.py OWNER/REPO`.
 
-O [pruébalo en el navegador](https://mateopinto56-go.github.io/repo-quick-check/try/), sin instalar nada (la página está en inglés).
-
-Para tener una copia, clónalo:
+Para guardar una copia, clónalo:
 
 ```sh
 git clone https://github.com/mateopinto56-go/repo-quick-check.git && cd repo-quick-check
@@ -34,6 +34,8 @@ OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 
 ```
 
 Si hay avisos, la línea empieza por `WARN` y los pone al principio.
+
+![Terminal: repo-quick-check dice OK de psf/requests y avisa de que atom/atom está archivado](docs/demo.gif)
 
 `some/abandoned-repo` (arriba) y `owner/repo` (abajo) son nombres de ejemplo: cámbialos por el repositorio que quieras revisar, escrito como `OWNER/REPO`, como URL de github.com o como dirección SSH (`git@github.com:OWNER/REPO.git`). Si GitHub no encuentra el repositorio, verás `FAIL ...: HTTP 404` (con `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404", "warnings": ["check failed: HTTP 404"]}`) y el código de salida será `1`.
 

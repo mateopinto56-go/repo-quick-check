@@ -148,7 +148,7 @@ def main(argv):
             hint = " (bad or expired GITHUB_TOKEN or GH_TOKEN: fix it or unset it)"
         return fail(f"{owner}/{repo}", f"HTTP {e.code}", hint, as_json)
     except Exception as e:  # network errors, timeouts
-        return fail(f"{owner}/{repo}", type(e).__name__, as_json=as_json)
+        return fail(f"{owner}/{repo}", f"{type(e).__name__}: {getattr(e, 'reason', e)}", as_json=as_json)
     result = assess(data)
     print(json.dumps(result) if as_json else render(result))
     return 1 if result["warnings"] else 0

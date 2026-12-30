@@ -171,7 +171,7 @@ class Cli(unittest.TestCase):
 
     def test_network_error(self):
         with mock.patch.object(rqc, "fetch", side_effect=urllib.error.URLError("down")):
-            self.assertEqual(run(["o/r"]), (1, "FAIL o/r: URLError\n"))
+            self.assertEqual(run(["o/r"]), (1, "FAIL o/r: URLError: down\n"))
 
     def test_json_output_and_ok_exit(self):
         with mock.patch.object(rqc, "fetch", return_value=repo(pushed_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))):

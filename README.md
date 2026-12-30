@@ -1,20 +1,20 @@
+![The GitHub page of react/create-react-app, with 103 thousand stars, and under it what repo-quick-check says: WARN, no push for 683 days](docs/repo-quick-check.webp)
+
 English | [Español](README.es.md)
 
 # repo-quick-check
 
-Check a GitHub repository in a few seconds before you add it as a dependency or copy its code. One file, standard library only. You need git and Python 3.10 or newer.
+**Checks a GitHub repository before you use it.** One line says if it has a license, if somebody still works on it, and if its stars grew too fast.
 
-## Try it with one command
+Paste this in a terminal, in any folder:
 
 ```sh
-uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.4.0/repo_quick_check.py psf/requests
+curl -fsS https://mateopinto56-go.github.io/repo-quick-check/check.py | python3 - react/create-react-app
 ```
 
-Replace `psf/requests` with the repository you want to check. You need [uv](https://docs.astral.sh/uv/); there is nothing to clone.
+It prints the line of the picture, with the figures of today. Then put the repository that you want to check: `OWNER/REPO` or its address. It is one file, it installs nothing, and it only reads public data from GitHub. It needs Python 3.9 or newer, which macOS brings with the command line tools and most Linux systems already have.
 
-![Terminal: repo-quick-check prints one line about psf/requests](docs/demo.gif)
-
-Or [try it in your browser](https://mateopinto56-go.github.io/repo-quick-check/try/), with nothing to install.
+Or [try it in your browser](https://mateopinto56-go.github.io/repo-quick-check/try/). With [uv](https://docs.astral.sh/uv/), a fixed version: `uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.5.0/repo_quick_check.py OWNER/REPO`.
 
 To keep a copy, clone it:
 
@@ -34,6 +34,8 @@ OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 
 ```
 
 If there are warnings, the line starts with `WARN` and lists them first.
+
+![Terminal: repo-quick-check says OK for psf/requests, and warns that atom/atom is archived](docs/demo.gif)
 
 `some/abandoned-repo` (above) and `owner/repo` (below) are placeholders: replace them with the repository you want to check, as `OWNER/REPO`, a github.com URL or an SSH address (`git@github.com:OWNER/REPO.git`). A repository GitHub cannot find prints `FAIL ...: HTTP 404` (with `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404", "warnings": ["check failed: HTTP 404"]}`) and exits `1`.
 
