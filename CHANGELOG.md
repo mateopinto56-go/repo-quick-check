@@ -2,6 +2,13 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.5.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.5.0) - 2026-12-30
+
+- It runs with Python 3.9 too, which is the one that macOS brings with its command line tools. It asked for 3.10.
+- New: a short address to download it, `https://mateopinto56-go.github.io/repo-quick-check/repo_quick_check.py`. The first command of the README uses it, and works in an empty folder without installing anything else.
+- When GitHub cannot be reached, the line gives the reason. Before, it said only `URLError`. The `error` text of `--json` changes in the same way.
+- The README starts with a picture of what it does, and its title says what it is: a GitHub repo health checker. The web page of the project has the same title, and a description.
+
 ## [v0.4.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.4.0) - 2026-12-30
 
 - New: a [page](https://mateopinto56-go.github.io/repo-quick-check/try/) to try it in the browser, with nothing to install.

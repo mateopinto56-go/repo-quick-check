@@ -147,7 +147,9 @@ def main(argv):
         if e.code == 401:
             hint = " (bad or expired GITHUB_TOKEN or GH_TOKEN: fix it or unset it)"
         return fail(f"{owner}/{repo}", f"HTTP {e.code}", hint, as_json)
-    except Exception as e:  # network errors, timeouts
+    except urllib.error.URLError as e:
+        return fail(f"{owner}/{repo}", f"URLError: {e.reason}", as_json=as_json)
+    except Exception as e:  # only the type: the text of a refused header has the token in it
         return fail(f"{owner}/{repo}", type(e).__name__, as_json=as_json)
     result = assess(data)
     print(json.dumps(result) if as_json else render(result))
