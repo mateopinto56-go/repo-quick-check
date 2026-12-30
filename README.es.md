@@ -9,7 +9,8 @@
 Pega esto en una terminal, en cualquier carpeta:
 
 ```sh
-curl -fsSO https://mateopinto56-go.github.io/repo-quick-check/repo_quick_check.py && python3 repo_quick_check.py react/create-react-app
+curl -fsSO https://mateopinto56-go.github.io/repo-quick-check/repo_quick_check.py &&
+  python3 repo_quick_check.py react/create-react-app
 ```
 
 Imprime la línea de la imagen, con las cifras de hoy. El aviso acierta: sus dueños [dejaron de recomendar Create React App en febrero de 2025](https://react.dev/blog/2025/02/14/sunsetting-create-react-app), y las estrellas no lo dicen.

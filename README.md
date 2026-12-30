@@ -9,7 +9,8 @@ English | [Español](README.es.md)
 Paste this in a terminal, in any folder:
 
 ```sh
-curl -fsSO https://mateopinto56-go.github.io/repo-quick-check/repo_quick_check.py && python3 repo_quick_check.py react/create-react-app
+curl -fsSO https://mateopinto56-go.github.io/repo-quick-check/repo_quick_check.py &&
+  python3 repo_quick_check.py react/create-react-app
 ```
 
 It prints the line of the picture, with the figures of today. The warning is right: its owners [deprecated Create React App in February 2025](https://react.dev/blog/2025/02/14/sunsetting-create-react-app), and the stars do not say so.
