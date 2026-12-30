@@ -2,9 +2,9 @@
 
 English | [Español](README.es.md)
 
-# repo-quick-check
+# repo-quick-check: a GitHub repo health checker
 
-**Checks a GitHub repository before you use it.** One line says if it has a license, if somebody still works on it, and if its stars grew too fast.
+**Check if a GitHub repo is maintained before you use it.** One line says if it has a license, if somebody still works on it, and if there is a warning sign of fake stars: too many, too soon.
 
 Paste this in a terminal, in any folder:
 
