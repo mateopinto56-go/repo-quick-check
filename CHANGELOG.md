@@ -2,7 +2,7 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
-## [v0.6.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.6.0) - 2026-12-31
+## [v0.6.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.6.0) - 2027-01-01
 
 A fork made this morning, from a project that is alive and has a license, came out as `OK`, because it brings the license, the commits and the last push of the original. Nothing said that it was a fork, and only the `age 0 d` at the end of the line said that it was new.
 
