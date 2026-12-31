@@ -9,10 +9,12 @@ source_url=${source_url%.git}
 export PAGES_SOURCE_URL="$source_url"
 test ! -e _site || { echo '_site already exists; remove it before building'; exit 1; }
 mkdir _site
+# The picture for when somebody shares the page. It is a copy of ours: the address that GitHub gives to its own changes with the picture, and the old one stops working.
+cp docs/social.png _site/social.png
 pandoc README.md --from=gfm-raw_html --to=html5 --standalone \
   --lua-filter=scripts/pages-links.lua --template=scripts/pages.html --metadata pagetitle="$(sed -n '/^# /{s///p;q;}' README.md)" \
   --metadata canonical="https://mateopinto56-go.github.io/${source_url##*/}/" --metadata description="Check if a GitHub repo is maintained before you use it: license, last commit, and a warning sign of fake stars. One Python file." \
-  --metadata image="$(curl -fsSL --max-time 20 "$source_url" | sed -n 's/.*<meta property="og:image" content="\([^"]*\)".*/\1/p' | head -1)" \
+  --metadata image="https://mateopinto56-go.github.io/${source_url##*/}/social.png" \
   --output=_site/index.html
 # Long commands scroll sideways: with the keyboard too.
 perl -pi -e 's/<pre(?=[\s>])/<pre tabindex="0"/g' _site/index.html
@@ -21,5 +23,6 @@ if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.h
 grep -q '<main>' _site/index.html
 cp repo_quick_check.py _site/ # the short address of the README command
 bash scripts/build-try.sh
-# Our own pages pass our own check, or they are not published.
-npx -y --allow-git=root github:mateopinto56-go/web-release-gates#v0.8.0 _site
+# Our own pages pass our own checks, or they are not published.
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates#v0.11.0 _site
+npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates#v0.11.0 link-preview _site
