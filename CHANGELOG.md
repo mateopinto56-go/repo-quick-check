@@ -2,6 +2,15 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.6.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.6.0) - 2026-12-31
+
+A fork made this morning, from a project that is alive and has a license, came out as `OK`: it brings the license, the commits and the last push of the original, and nothing said that it was a fork or that it was new.
+
+- New warning: `fork of OWNER/REPO (N stars)`, when the original has as many stars as the fork or more. It adds `archived` if the original is. `--json` has a new field, `fork_of`, also for a fork with more stars than the original, which gives no warning.
+- New warning: `too new to judge: created on YYYY-MM-DD`, in the first 30 days of a repository with fewer than 500 stars. Until now, those days gave no warning about its age or its stars.
+- **A repository that passed may give a warning now**, and then the exit code is `1`. The calls to the API are the same two.
+- The page to try it gives the same two warnings. When it cannot read what you typed, it says how to write it.
+
 ## [v0.5.0](https://github.com/mateopinto56-go/repo-quick-check/releases/tag/v0.5.0) - 2026-12-30
 
 - It runs with Python 3.9 too, which is the one that macOS brings with its command line tools. It asked for 3.10.

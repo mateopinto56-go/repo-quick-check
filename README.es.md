@@ -4,7 +4,7 @@
 
 # repo-quick-check: la salud de un repositorio de GitHub
 
-**Comprueba si un repositorio de GitHub sigue mantenido antes de usarlo.** Una línea dice si tiene licencia, si alguien sigue trabajando en él y si hay un indicio de estrellas falsas: demasiadas y demasiado pronto.
+**Comprueba si un repositorio de GitHub sigue mantenido antes de usarlo.** Una línea dice si es un fork (una copia hecha en GitHub a partir de otro), si tiene licencia, si alguien sigue trabajando en él y si hay un indicio de estrellas falsas: demasiadas y demasiado pronto.
 
 Pega esto en una terminal, en cualquier carpeta:
 
@@ -17,7 +17,7 @@ Imprime la línea de la imagen, con las cifras de hoy. El aviso acierta: sus due
 
 Después pon el repositorio que quieras revisar: `OWNER/REPO` o su dirección. Es un solo archivo, `repo_quick_check.py`, que se queda en la carpeta; no instala nada y solo lee de GitHub y, sin token, solo ve datos públicos. Necesita Python 3.9 o posterior, que macOS trae con las herramientas de línea de comandos y casi todos los Linux ya tienen.
 
-O [pruébalo en el navegador](https://mateopinto56-go.github.io/repo-quick-check/try/) (en inglés). Con [uv](https://docs.astral.sh/uv/), una versión fija: `uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.5.0/repo_quick_check.py OWNER/REPO`.
+O [pruébalo en el navegador](https://mateopinto56-go.github.io/repo-quick-check/try/) (en inglés). Con [uv](https://docs.astral.sh/uv/), una versión fija: `uv run -q https://raw.githubusercontent.com/mateopinto56-go/repo-quick-check/v0.6.0/repo_quick_check.py OWNER/REPO`.
 
 Para guardar una copia, clónalo:
 
@@ -48,14 +48,20 @@ Los mensajes del programa salen en inglés.
 
 | Aviso | Cuándo sale |
 | --- | --- |
+| `fork of OWNER/REPO (N stars)` (fork de otro repositorio) | es un fork, y el original tiene las mismas estrellas o más, así que quizá buscas el original. Si pone `archived` detrás de las estrellas, el original está cerrado y puede que el trabajo siga en un fork |
 | `unclear license` (licencia poco clara) | GitHub no encontró licencia, o hay una que no reconoce, como en curl, Node.js y PostgreSQL. El aviso dice cuál de las dos: sin licencia, [no puedes reutilizar el código](https://choosealicense.com/no-permission/); con una que GitHub no reconoce, léela |
 | `archived` (archivado) | el dueño archivó el repositorio |
 | `no push for N days` (N días sin cambios) | el último push fue hace más de un año |
 | `no commit on BRANCH for N days` (N días sin commits en la rama principal) | hubo un push hace menos de un año, pero el último commit de la rama principal es más antiguo: GitHub cuenta los push a cualquier rama, también los de robots |
 | `suspicious growth` (crecimiento sospechoso) | 500 estrellas o más en un repositorio con menos de 60 días |
+| `too new to judge` (demasiado nuevo para juzgarlo) | creado en GitHub en los últimos 30 días, con menos de 500 estrellas |
 | `little adoption` (poco uso) | menos de 10 estrellas pasados 30 días |
 
 Un aviso es un motivo para mirar con más calma, no un veredicto. La herramienta lee el total actual de estrellas, no su historial, así que un salto repentino en un repositorio más antiguo no genera ningún aviso.
+
+Un fork trae la licencia y los commits del original, y uno recién hecho enseña como suyo el último push del original, así que esos datos no dicen si alguien cuida el fork. Una copia subida como repositorio nuevo no da el aviso de fork, porque GitHub no sabe de dónde viene.
+
+Con `--json`, `fork_of` es el repositorio del que salió el fork, o `null` si no es un fork. También está cuando el fork tiene más estrellas que el original, y entonces no hay aviso. En un fork de otro fork, es el que tiene más estrellas de los dos que nombra GitHub: aquel del que se hizo y el primero de todos.
 
 La cifra `issues+PRs` es el campo `open_issues_count` de GitHub, que cuenta las pull requests abiertas como issues.
 
