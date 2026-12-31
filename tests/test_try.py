@@ -26,7 +26,10 @@ CHANGES = [{}, {"license": None}, {"license": {"spdx_id": "NOASSERTION"}}, {"arc
            {"last_commit": "2022-03-13T10:00:00Z"}, {"last_commit": "2025-12-25T12:00:00Z"}, {"last_commit": "2025-12-24T12:00:00Z"},
            {"last_commit": "2022-03-13T10:00:00Z", "pushed_at": "2023-01-01T00:00:00Z"}, {"stargazers_count": 9}, {"stargazers_count": 10}, {"stargazers_count": 9, "created_at": "2026-11-25T12:00:00Z"},
            {"stargazers_count": 9, "created_at": "2026-11-24T12:00:00Z"},
-           {"stargazers_count": 0, "license": None, "archived": True, "pushed_at": "2021-01-01T00:00:00Z"}]
+           {"stargazers_count": 0, "license": None, "archived": True, "pushed_at": "2021-01-01T00:00:00Z"},
+           {"stargazers_count": 499, "created_at": "2026-12-25T11:00:00Z"}, {"created_at": "2026-11-25T12:00:00Z"}, {"created_at": "2026-11-24T12:00:00Z"},
+           *({"parent": {"full_name": "c/b", "stargazers_count": p, "archived": False}, "source": {"full_name": "d/b", "stargazers_count": s, "archived": True}}
+             for p, s in ((50, 50), (49, 49), (9000, 3), (3, 9000), (0, 0)))]
 JS = """
 import { assess, parseRepo, render } from %s;
 const { names, repos, now } = JSON.parse(process.argv[1]);
