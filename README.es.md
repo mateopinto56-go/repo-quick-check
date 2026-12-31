@@ -36,11 +36,15 @@ La primera orden muestra una línea como esta, con las cifras del día en que la
 OK psf/requests · license Apache-2.0 · last push 2026-12-03 · issues+PRs 262 · stars 54878 · age 5774 d
 ```
 
-Si hay avisos, la línea empieza por `WARN` y los pone al principio.
+Si hay avisos, la línea empieza por `WARN` y los pone al principio. Esto es un fork el día en que se hizo:
+
+```text
+WARN fork of psf/requests (55117 stars); too new to judge: created on 2026-12-31 · some/fork · license Apache-2.0 · last push 2026-12-31 · issues+PRs 0 · stars 0 · age 0 d
+```
 
 ![Terminal: repo-quick-check dice OK de psf/requests y avisa de que atom/atom está archivado](docs/demo.gif)
 
-`some/abandoned-repo` (arriba) y `owner/repo` (abajo) son nombres de ejemplo: cámbialos por el repositorio que quieras revisar, escrito como `OWNER/REPO`, como URL de github.com o como dirección SSH (`git@github.com:OWNER/REPO.git`). Si GitHub no encuentra el repositorio, verás `FAIL ...: HTTP 404` (con `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404", "warnings": ["check failed: HTTP 404"]}`) y el código de salida será `1`.
+`some/abandoned-repo`, `some/fork` (los dos, arriba) y `owner/repo` (abajo) son nombres de ejemplo: cámbialos por el repositorio que quieras revisar, escrito como `OWNER/REPO`, como URL de github.com o como dirección SSH (`git@github.com:OWNER/REPO.git`). Si GitHub no encuentra el repositorio, verás `FAIL ...: HTTP 404` (con `--json`, `{"repo": "OWNER/REPO", "error": "HTTP 404", "warnings": ["check failed: HTTP 404"]}`) y el código de salida será `1`.
 
 ## De qué avisa
 
