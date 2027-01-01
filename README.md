@@ -4,7 +4,7 @@ English | [Español](README.es.md)
 
 # repo-quick-check: a GitHub repo health checker
 
-**Check if a GitHub repo is maintained before you use it.** One line says if it is a fork, if it has a license, if somebody still works on it, and if there is a warning sign of fake stars: too many, too soon.
+**Check if a GitHub repo is maintained before you use it.** One line says if it is a fork of a repository with as many stars or more, if it has a license, if somebody still works on it, and if there is a warning sign of fake stars: too many, too soon.
 
 Paste this in a terminal, in any folder:
 

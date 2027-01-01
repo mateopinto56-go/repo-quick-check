@@ -2,8 +2,8 @@
 """repo-quick-check OWNER/REPO | URL [--json]
 
 Quick sanity check of a GitHub repository before you adopt it, using the
-public REST API. Says if it is a fork or too new to judge, and looks at license, last push, last commit
-on the default branch, archive state, open issues and star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
+public REST API. Says if it is a fork of a repository with as many stars or more, or too new to judge, and looks
+at license, last push, last commit on the default branch, archive state, open issues and star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
 
 Exit codes: 0 = OK, 1 = warnings or failure, 2 = usage error.
 Growth is the current star total against the repository's age, not star history.

@@ -4,7 +4,7 @@
 
 # repo-quick-check: la salud de un repositorio de GitHub
 
-**Comprueba si un repositorio de GitHub sigue mantenido antes de usarlo.** Una línea dice si es un fork (una copia hecha en GitHub a partir de otro), si tiene licencia, si alguien sigue trabajando en él y si hay un indicio de estrellas falsas: demasiadas y demasiado pronto.
+**Comprueba si un repositorio de GitHub sigue mantenido antes de usarlo.** Una línea dice si es un fork (una copia hecha en GitHub) de otro con las mismas estrellas o más, si tiene licencia, si alguien sigue trabajando en él y si hay un indicio de estrellas falsas: demasiadas y demasiado pronto.
 
 Pega esto en una terminal, en cualquier carpeta:
 
