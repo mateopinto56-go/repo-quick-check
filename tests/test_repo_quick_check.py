@@ -86,6 +86,27 @@ class Assess(unittest.TestCase):
     def test_little_adoption(self):
         self.assertIn("little adoption", rqc.assess(repo(stargazers_count=3), NOW)["warnings"])
 
+    def test_a_new_repository_is_not_ok(self):
+        for created, stars, says in (("2026-12-05T00:00:00Z", 0, ["too new to judge: created on 2026-12-05"]), ("2026-11-06T00:00:00Z", 499, ["too new to judge: created on 2026-11-06"]),
+                                     ("2026-11-05T00:00:00Z", 499, []), ("2026-11-05T00:00:00Z", 9, ["little adoption"]), ("2026-12-01T00:00:00Z", 500, ["500 stars in 5 days (suspicious growth)"])):
+            with self.subTest(created=created, stars=stars):
+                self.assertEqual(rqc.assess(repo(created_at=created, stargazers_count=stars), NOW)["warnings"], says)
+
+    def test_a_fork_says_where_it_comes_from(self):
+        def origin(name, stars, archived=False):
+            return {"full_name": name, "stargazers_count": stars, "archived": archived}
+        for parent, source, of, says in ((origin("a/b", 9000), origin("a/b", 9000), "a/b", ["fork of a/b (9000 stars)"]),
+                                         (origin("a/b", 9000, True), origin("a/b", 9000, True), "a/b", ["fork of a/b (9000 stars, archived)"]),
+                                         (origin("a/b", 120), origin("a/b", 120), "a/b", ["fork of a/b (120 stars)"]),
+                                         (origin("a/b", 119), origin("a/b", 119), "a/b", []),  # the fork is the one people use
+                                         (origin("c/b", 3), origin("a/b", 9000), "a/b", ["fork of a/b (9000 stars)"]),  # a fork of a fork
+                                         (origin("c/b", 9000), origin("a/b", 3), "c/b", ["fork of c/b (9000 stars)"]),
+                                         (None, None, None, [])):
+            with self.subTest(parent=parent, source=source):
+                result = rqc.assess(repo(fork=True, parent=parent, source=source), NOW)
+                self.assertEqual((result["fork_of"], result["warnings"]), (of, says))
+        self.assertIsNone(rqc.assess(repo(), NOW)["fork_of"])
+
     def test_render_prefix(self):
         self.assertTrue(rqc.render(rqc.assess(repo(), NOW)).startswith("OK o/r"))
         self.assertTrue(rqc.render(rqc.assess(repo(archived=True), NOW)).startswith("WARN archived"))

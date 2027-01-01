@@ -2,8 +2,8 @@
 """repo-quick-check OWNER/REPO | URL [--json]
 
 Quick sanity check of a GitHub repository before you adopt it, using the
-public REST API. Looks at license, last push, last commit on the default branch,
-archive state, open issues and star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
+public REST API. Says if it is a fork of a repository with as many stars or more, or too new to judge, and looks
+at license, last push, last commit on the default branch, archive state, open issues and star growth versus age. Set GITHUB_TOKEN (or GH_TOKEN) to raise the API rate limit.
 
 Exit codes: 0 = OK, 1 = warnings or failure, 2 = usage error.
 Growth is the current star total against the repository's age, not star history.
@@ -75,7 +75,12 @@ def assess(data, now=None):
     commit = data.get("last_commit")
     license_id = (data.get("license") or {}).get("spdx_id") or "NONE"
     stars = data.get("stargazers_count", 0)
+    # GitHub sends both only for a fork: the repository it was made from, and the first of the chain
+    origins = [r for r in (data.get("parent"), data.get("source")) if r]
+    original = max(origins, key=lambda r: r["stargazers_count"], default=None)
     warnings = []
+    if original and original["stargazers_count"] >= stars:  # with more stars than the original, the fork is the one people use
+        warnings.append(f"fork of {original['full_name']} ({original['stargazers_count']} stars{', archived' if original.get('archived') else ''})")
     if license_id == "NONE":
         warnings.append("unclear license: GitHub found none")
     elif license_id == "NOASSERTION":  # curl, Node.js and PostgreSQL, for example: a license of their own, or more than one
@@ -88,10 +93,13 @@ def assess(data, now=None):
         warnings.append(f"no commit on {data['default_branch']} for {(now - _date(commit)).days} days")
     if stars >= 500 and age_days < 60:
         warnings.append(f"{stars} stars in {age_days} days (suspicious growth)")
-    if stars < 10 and age_days > 30:
+    elif age_days <= 30:
+        warnings.append(f"too new to judge: created on {created.date().isoformat()}")
+    elif stars < 10:
         warnings.append("little adoption")
     return {
         "repo": data.get("full_name"),
+        "fork_of": original["full_name"] if original else None,
         "license": license_id,
         "last_push": pushed.date().isoformat() if pushed else None,
         "last_commit": commit[:10] if commit else None,
