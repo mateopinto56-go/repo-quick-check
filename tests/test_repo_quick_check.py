@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import subprocess
 import sys
 import unittest
 import urllib.error
@@ -136,6 +137,11 @@ class Cli(unittest.TestCase):
 
     def test_bad_input(self):
         self.assertEqual(run(["not a repo"]), (1, "FAIL not a GitHub repository\n"))
+
+    def test_run_as_a_program(self):
+        for args, code, says in ((["not a repo"], 1, "FAIL not a GitHub repository\n"), (["--help"], 0, rqc.__doc__.strip() + "\n"), ([], 2, rqc.__doc__.strip() + "\n")):
+            done = subprocess.run([sys.executable, rqc.__file__, *args], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((done.returncode, done.stdout), (code, says), args)
 
     def test_rate_limit_hint(self):
         with mock.patch.object(rqc, "fetch", side_effect=http_error(403)):

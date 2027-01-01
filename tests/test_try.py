@@ -25,11 +25,12 @@ CHANGES = [{}, {"license": None}, {"license": {"spdx_id": "NOASSERTION"}}, {"arc
            {"stargazers_count": 500, "created_at": "2026-10-27T12:00:00Z"}, {"stargazers_count": 500, "created_at": "2026-10-26T12:00:00Z"},
            {"last_commit": "2022-03-13T10:00:00Z"}, {"last_commit": "2025-12-25T12:00:00Z"}, {"last_commit": "2025-12-24T12:00:00Z"},
            {"last_commit": "2022-03-13T10:00:00Z", "pushed_at": "2023-01-01T00:00:00Z"}, {"stargazers_count": 9}, {"stargazers_count": 10}, {"stargazers_count": 9, "created_at": "2026-11-25T12:00:00Z"},
+           {"stargazers_count": 9, "created_at": "2026-11-24T12:00:00Z"},
            {"stargazers_count": 0, "license": None, "archived": True, "pushed_at": "2021-01-01T00:00:00Z"}]
 JS = """
 import { assess, parseRepo, render } from %s;
 const { names, repos, now } = JSON.parse(process.argv[1]);
-console.log(JSON.stringify({ names: names.map(parseRepo), lines: repos.map((r) => render(assess(r, new Date(now)))) }));
+console.log(JSON.stringify({ names: names.map(parseRepo), answers: repos.map((r) => { const a = assess(r, new Date(now)); return [render(a), a]; }) }));
 """
 
 
@@ -45,9 +46,10 @@ class SameAnswers(unittest.TestCase):
         for name, js in zip(NAMES, got["names"]):
             with self.subTest(name=name):
                 self.assertEqual(js, list(rqc.parse_repo(name) or []) or None)
-        for repo, js in zip(repos, got["lines"]):
+        for repo, (line, js) in zip(repos, got["answers"]):
             with self.subTest(repo=repo):
-                self.assertEqual(js, rqc.render(rqc.assess(repo, now)))
+                self.assertEqual(js, rqc.assess(repo, now))
+                self.assertEqual(line, rqc.render(js))
 
     def test_browser_and_command_give_the_same_reason_for_a_403(self):
         cases = [("Repository access blocked", "42"), ("Two\n  lines", "42"), ("API rate limit exceeded for 1.2.3.4", "42"),
@@ -76,6 +78,7 @@ console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([s, m, left]) => hin
                 with mock.patch.object(rqc, "fetch", side_effect=error), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
                     rqc.main(["a/b"])
                 self.assertEqual("(API rate limit" in js, "(API rate limit" in out.getvalue(), out.getvalue())
+                self.assertEqual("(it does not exist" in js, status == 404)
 
 
     def test_the_page_does_not_say_ok_without_the_date_of_the_last_commit(self):
